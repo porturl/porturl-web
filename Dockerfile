@@ -16,7 +16,7 @@ RUN npm run build
 # =================================================================
 # Stage 2: Serve the application from an Nginx server
 # =================================================================
-FROM nginx:1.29-alpine
+FROM nginx:1.31.1-alpine
 
 RUN apk add --no-cache gettext
 RUN rm /etc/nginx/conf.d/default.conf

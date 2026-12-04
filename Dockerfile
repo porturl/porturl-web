@@ -1,7 +1,7 @@
 # =================================================================
 # Stage 1: Build the React application
 # =================================================================
-FROM node:25-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Java runtime required by @openapitools/openapi-generator-cli during build
 RUN apk add --no-cache openjdk21-jre-headless

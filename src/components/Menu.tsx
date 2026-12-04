@@ -1,55 +1,152 @@
-import { Menu, useGetIdentity, useTranslate } from "react-admin";
+import { NavLink, useLocation } from "react-router";
+import { useAuth } from "react-oidc-context";
+import { useTranslation } from "react-i18next";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
-import { Avatar, Box } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Tooltip,
+} from "@mui/material";
 
-export const MyMenu = () => {
-  const { data: identity } = useGetIdentity();
-  const translate = useTranslate();
+interface MyMenuProps {
+  open: boolean;
+  onNavigate?: () => void;
+}
+
+export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
+  const auth = useAuth();
+  const { t } = useTranslation();
+  const location = useLocation();
+
+  const fullName =
+    auth.user?.profile.preferred_username ||
+    auth.user?.profile.name ||
+    auth.user?.profile.email;
+  const avatar = auth.user?.profile.picture;
+
+  const isDashboardActive =
+    location.pathname === "/" ||
+    location.pathname.startsWith("/applications") ||
+    location.pathname.startsWith("/categories");
+
+  const navItems = [
+    {
+      to: "/",
+      label: t("pages.applications"),
+      icon: <DashboardIcon />,
+      selected: isDashboardActive,
+    },
+    {
+      to: "/users",
+      label: t("pages.users"),
+      icon: <PeopleIcon />,
+      selected: location.pathname.startsWith("/users"),
+    },
+    {
+      to: "/settings",
+      label: t("pages.settings"),
+      icon: <SettingsIcon />,
+      selected: location.pathname.startsWith("/settings"),
+    },
+  ];
+
+  const profileLabel = fullName || t("pages.profile");
+  const isProfileActive = location.pathname.startsWith("/profile");
+
+  const renderItem = (item: {
+    to: string;
+    label: string;
+    icon: React.ReactNode;
+    selected: boolean;
+  }) => {
+    const button = (
+      <ListItemButton
+        component={NavLink}
+        to={item.to}
+        selected={item.selected}
+        onClick={onNavigate}
+        sx={{
+          minHeight: 44,
+          justifyContent: open ? "initial" : "center",
+          px: open ? 2 : 1.5,
+        }}
+      >
+        <ListItemIcon
+          sx={{
+            minWidth: 0,
+            mr: open ? 2 : "auto",
+            justifyContent: "center",
+            color: item.selected ? "primary.main" : "inherit",
+          }}
+        >
+          {item.icon}
+        </ListItemIcon>
+        {open && (
+          <ListItemText
+            primary={item.label}
+            primaryTypographyProps={{
+              noWrap: true,
+              fontWeight: item.selected ? 600 : 400,
+              fontSize: "0.875rem",
+            }}
+          />
+        )}
+      </ListItemButton>
+    );
+
+    return (
+      <ListItem key={item.to} disablePadding sx={{ display: "block" }}>
+        {open ? (
+          button
+        ) : (
+          <Tooltip title={item.label} placement="right">
+            {button}
+          </Tooltip>
+        )}
+      </ListItem>
+    );
+  };
 
   return (
-    <Menu
+    <Box
       sx={{
         display: "flex",
         flexDirection: "column",
-        height: "calc(100% - 16px)",
+        height: "100%",
+        py: 1,
       }}
     >
-      <Menu.DashboardItem
-        primaryText={translate("pages.applications")}
-        leftIcon={<DashboardIcon />}
-      />
-      <Menu.Item
-        to="/users"
-        primaryText={translate("pages.users")}
-        leftIcon={<PeopleIcon />}
-      />
-      <Menu.Item
-        to="/settings"
-        primaryText={translate("pages.settings")}
-        leftIcon={<SettingsIcon />}
-      />
+      <List disablePadding>{navItems.map(renderItem)}</List>
 
       <Box sx={{ flexGrow: 1 }} />
 
-      <Menu.Item
-        to="/profile"
-        primaryText={identity?.fullName || translate("pages.profile")}
-        leftIcon={
-          <Avatar
-            src={identity?.avatar}
-            sx={{
-              width: 24,
-              height: 24,
-              fontSize: "0.75rem",
-              bgcolor: "primary.main",
-            }}
-          >
-            {identity?.fullName?.[0]}
-          </Avatar>
-        }
-      />
-    </Menu>
+      <List disablePadding>
+        {renderItem({
+          to: "/profile",
+          label: profileLabel,
+          selected: isProfileActive,
+          icon: (
+            <Avatar
+              src={avatar}
+              sx={{
+                width: 24,
+                height: 24,
+                fontSize: "0.75rem",
+                bgcolor: "primary.main",
+              }}
+            >
+              {fullName?.[0]}
+            </Avatar>
+          ),
+        })}
+      </List>
+    </Box>
   );
 };

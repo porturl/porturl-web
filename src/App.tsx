@@ -1,30 +1,24 @@
-import simpleRestProvider from "./services/restDataProvider";
+import { useEffect, useMemo } from "react";
 import { useAuth } from "react-oidc-context";
-import { useMemo, useCallback, useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import {
-  Admin,
-  Resource,
-  CustomRoutes,
-  AuthProvider,
-  fetchUtils,
-  defaultTheme,
-  DataProvider,
-} from "react-admin";
-import { Route } from "react-router-dom";
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { CssBaseline, ThemeProvider } from "@mui/material";
+import { theme } from "./theme";
 import { Layout } from "./components/Layout";
-import Dashboard from "./pages/Dashboard";
-import {
-  ApplicationList,
-  ApplicationEdit,
-  ApplicationCreate,
-} from "./pages/Applications";
-import { CategoryList, CategoryEdit, CategoryCreate } from "./pages/Categories";
-import { UserList, UserEdit, UserCreate } from "./pages/Users";
+import { NotificationProvider } from "./components/NotificationContext";
+import { ApiProvider } from "./api/ApiContext";
+import { ApiError } from "./api/client";
+import Dashboard from "./pages/dashboard";
+import { ApplicationCreate, ApplicationEdit } from "./pages/applications";
+import { CategoryCreate, CategoryEdit } from "./pages/Categories";
+import { UserCreate, UserEdit, UserList } from "./pages/users";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-
-import { i18nProvider } from "./i18n";
-import { createTheme } from "@mui/material/styles";
 
 export const App = () => {
   const auth = useAuth();
@@ -36,7 +30,11 @@ export const App = () => {
       !auth.activeNavigator &&
       !auth.error
     ) {
-      auth.signinRedirect();
+      void auth.signinRedirect({
+        state: {
+          returnTo: window.location.pathname + window.location.search,
+        },
+      });
     }
   }, [
     auth.isLoading,
@@ -47,59 +45,35 @@ export const App = () => {
     auth,
   ]);
 
-  const authProvider = useMemo<AuthProvider>(
-    () => ({
-      login: () => auth.signinRedirect(),
-      logout: () => {
-        auth.signoutRedirect();
-        return Promise.resolve();
-      },
-      checkAuth: () =>
-        auth.isAuthenticated ? Promise.resolve() : Promise.reject(),
-      checkError: (error) => {
-        const status = error.status;
-        if (status === 401 || status === 403) {
-          return Promise.reject();
-        }
-        return Promise.resolve();
-      },
-      getPermissions: () => Promise.resolve(),
-      getIdentity: () => {
-        if (!auth.user) return Promise.reject();
-        return Promise.resolve({
-          id: auth.user.profile.sub,
-          fullName:
-            auth.user.profile.preferred_username ||
-            auth.user.profile.name ||
-            auth.user.profile.email,
-          avatar: auth.user.profile.picture,
+  const queryClient = useMemo(() => {
+    const handleAuthError = (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) {
+        void auth.signinRedirect({
+          state: {
+            returnTo: window.location.pathname + window.location.search,
+          },
         });
+      }
+    };
+
+    return new QueryClient({
+      queryCache: new QueryCache({ onError: handleAuthError }),
+      mutationCache: new MutationCache({ onError: handleAuthError }),
+      defaultOptions: {
+        queries: {
+          retry: (failureCount, error) => {
+            if (
+              error instanceof ApiError &&
+              (error.status === 401 || error.status === 403)
+            ) {
+              return false;
+            }
+            return failureCount < 1;
+          },
+        },
       },
-    }),
-    [auth],
-  );
-
-  const httpClient = useCallback(
-    (url: string, options: fetchUtils.Options = {}) => {
-      if (!options.headers) {
-        options.headers = new Headers({ Accept: "application/json" });
-      }
-      const token = auth.user?.access_token;
-      if (token) {
-        (options.headers as Headers).set("Authorization", `Bearer ${token}`);
-      }
-      return fetchUtils.fetchJson(url, options);
-    },
-    [auth.user?.access_token],
-  );
-
-  const dataProvider = useMemo<DataProvider | null>(() => {
-    if (!auth.isAuthenticated) {
-      return null;
-    }
-    const apiUrl = window.env?.apiUrl || "http://localhost:8080/api";
-    return simpleRestProvider(apiUrl, httpClient, auth.user?.access_token);
-  }, [auth.isAuthenticated, httpClient, auth.user?.access_token]);
+    });
+  }, [auth]);
 
   if (auth.isLoading) {
     return <div>Loading...</div>;
@@ -125,94 +99,44 @@ export const App = () => {
     );
   }
 
-  if (!dataProvider) return null;
-
-  const theme = createTheme({
-    ...defaultTheme,
-    components: {
-      ...defaultTheme.components,
-      MuiCssBaseline: {
-        styleOverrides: {
-          html: {
-            overflowY: "scroll",
-          },
-          ".MuiModal-root[aria-hidden='true']": {
-            display: "none !important",
-            pointerEvents: "none !important",
-          },
-        },
-      },
-      RaSidebar: {
-        styleOverrides: {
-          root: {
-            "& .RaSidebar-fixed": {
-              backgroundColor: "#f5f5f5",
-            },
-          },
-        },
-      },
-      RaAppBar: {
-        styleOverrides: {
-          root: {
-            "& .MuiToolbar-root": {
-              minHeight: 48,
-              height: 48,
-              padding: "0 16px",
-            },
-          },
-        },
-      },
-      RaLayout: {
-        styleOverrides: {
-          root: {
-            minWidth: 0,
-            "& .RaLayout-appFrame": {
-              minWidth: 0,
-            },
-            "& .RaLayout-content": {
-              minWidth: 0,
-            },
-          },
-        },
-      },
-      RaLoadingIndicator: {
-        styleOverrides: {
-          root: {
-            display: "none",
-          },
-        },
-      },
-    },
-  });
+  const apiUrl = window.env?.apiUrl || "http://localhost:8080/api";
 
   return (
-    <Admin
-      authProvider={authProvider}
-      dataProvider={dataProvider}
-      i18nProvider={i18nProvider}
-      layout={Layout}
-      theme={theme}
-      disableTelemetry={true}
-      title="PortURL"
-    >
-      <Resource name="applications" list={ApplicationList} />
-      <Resource name="categories" list={CategoryList} />
-      <Resource
-        name="users"
-        list={UserList}
-        edit={UserEdit}
-        create={UserCreate}
-      />
-      <CustomRoutes>
-        <Route path="/" element={<Dashboard />}>
-          <Route path="applications/create" element={<ApplicationCreate />} />
-          <Route path="applications/:id" element={<ApplicationEdit />} />
-          <Route path="categories/create" element={<CategoryCreate />} />
-          <Route path="categories/:id" element={<CategoryEdit />} />
-        </Route>
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/settings" element={<Settings />} />
-      </CustomRoutes>
-    </Admin>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <NotificationProvider>
+        <ApiProvider apiUrl={apiUrl} accessToken={auth.user?.access_token}>
+          <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Dashboard />}>
+                    <Route
+                      path="applications/create"
+                      element={<ApplicationCreate />}
+                    />
+                    <Route
+                      path="applications/:id"
+                      element={<ApplicationEdit />}
+                    />
+                    <Route
+                      path="categories/create"
+                      element={<CategoryCreate />}
+                    />
+                    <Route path="categories/:id" element={<CategoryEdit />} />
+                  </Route>
+                  <Route path="/users" element={<UserList />} />
+                  <Route path="/users/create" element={<UserCreate />} />
+                  <Route path="/users/:id" element={<UserEdit />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </QueryClientProvider>
+        </ApiProvider>
+      </NotificationProvider>
+    </ThemeProvider>
   );
 };

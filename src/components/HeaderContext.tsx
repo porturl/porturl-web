@@ -2,7 +2,7 @@ import {
   createContext,
   useContext,
   useState,
-  ReactNode,
+  type ReactNode,
   useEffect,
 } from "react";
 
@@ -59,6 +59,7 @@ export const HeaderProvider = ({ children }: { children: ReactNode }) => {
     </HeaderContext.Provider>
   );
 };
+
 export const useHeader = (config?: {
   title?: string;
   actions?: ReactNode;
@@ -77,22 +78,22 @@ export const useHeader = (config?: {
     setOnRefresh,
     setViewMode,
     setOnToggleViewMode,
+    setSearchQuery,
   } = context;
 
   useEffect(() => {
-    if (config?.title !== undefined) setTitle(config.title);
-    if (config?.actions !== undefined) setActions(config.actions);
-    if (config?.showSearch !== undefined) setShowSearch(config.showSearch);
-    if (config?.onRefresh !== undefined) setOnRefresh(() => config.onRefresh);
-    if (config?.viewMode !== undefined) setViewMode(config.viewMode);
-    if (config?.onToggleViewMode !== undefined)
-      setOnToggleViewMode(() => config.onToggleViewMode);
-
-    return () => {
-      // We don't necessarily want to clear it immediately as it might flicker
-      // but we could if we wanted to.
-    };
+    if (!config) return;
+    setTitle(config.title ?? "");
+    setActions(config.actions ?? null);
+    setShowSearch(config.showSearch ?? false);
+    setOnRefresh(() => config.onRefresh);
+    setViewMode(config.viewMode);
+    setOnToggleViewMode(() => config.onToggleViewMode);
+    if (!config.showSearch) {
+      setSearchQuery("");
+    }
   }, [
+    config,
     config?.title,
     config?.actions,
     config?.showSearch,
@@ -105,6 +106,7 @@ export const useHeader = (config?: {
     setOnRefresh,
     setViewMode,
     setOnToggleViewMode,
+    setSearchQuery,
   ]);
 
   return context;

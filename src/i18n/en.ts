@@ -1,18 +1,26 @@
-import englishMessages from "ra-language-english";
-
 export const en = {
-  ...englishMessages,
-  ra: {
-    ...englishMessages.ra,
-    action: {
-      ...englishMessages.ra.action,
-      show_grid: "Show as grid",
-      show_list: "Show as list",
-    },
+  action: {
+    search: "Search",
+    refresh: "Refresh",
+    save: "Save",
+    delete: "Delete",
+    confirm: "Confirm",
+    show_grid: "Show as grid",
+    show_list: "Show as list",
+  },
+  notification: {
+    updated: "Element updated",
+    created: "Element created",
+    deleted: "Element deleted",
+  },
+  validation: {
+    required: "Required",
+    minLength: "Must be at least {{min}} characters",
   },
   resources: {
     applications: {
-      name: "Application |||| Applications",
+      name_one: "Application",
+      name_other: "Applications",
       fields: {
         name: "Name",
         url: "URL",
@@ -24,7 +32,8 @@ export const en = {
       },
     },
     categories: {
-      name: "Category |||| Categories",
+      name_one: "Category",
+      name_other: "Categories",
       fields: {
         name: "Name",
         description: "Description",
@@ -33,7 +42,8 @@ export const en = {
       },
     },
     users: {
-      name: "User |||| Users",
+      name_one: "User",
+      name_other: "Users",
       fields: {
         id: "ID",
         username: "Username",
@@ -88,8 +98,10 @@ export const en = {
     delete_application_confirm:
       "Are you sure you want to delete this application?",
     delete_category_confirm: "Are you sure you want to delete this category?",
+    delete_user_confirm: "Are you sure you want to delete this user?",
     application_deleted: "Application deleted",
     category_deleted: "Category deleted",
+    user_deleted: "User deleted",
     add_actions: "Add actions",
     user_profile: "User Profile",
     roles: "Roles",

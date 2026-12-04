@@ -1,4 +1,8 @@
-import { AuthProviderProps } from "react-oidc-context";
+import type { AuthProviderProps } from "react-oidc-context";
+
+interface OidcRedirectState {
+  returnTo?: string;
+}
 
 export const getOidcConfig = (
   authority: string,
@@ -9,7 +13,12 @@ export const getOidcConfig = (
   redirect_uri: window.location.origin,
   scope: "openid profile email offline_access",
   automaticSilentRenew: true,
-  onSigninCallback: (): void => {
-    window.history.replaceState({}, document.title, window.location.pathname);
+  onSigninCallback: (user): void => {
+    const state = user?.state as OidcRedirectState | undefined;
+    const target =
+      state?.returnTo && state.returnTo.startsWith("/")
+        ? state.returnTo
+        : window.location.pathname;
+    window.history.replaceState({}, document.title, target);
   },
 });

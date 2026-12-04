@@ -1,30 +1,50 @@
-import type { ReactNode } from "react";
-import {
-  Layout as RALayout,
-  CheckForApplicationUpdate,
-  Sidebar,
-  AppBar,
-  SidebarProps,
-  useTranslate,
-} from "react-admin";
-import { MyMenu } from "./Menu";
+import { useState } from "react";
+import { Outlet } from "react-router";
+import { useTranslation } from "react-i18next";
+import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ViewListIcon from "@mui/icons-material/ViewList";
 import GridViewIcon from "@mui/icons-material/GridView";
 import {
+  AppBar,
   Box,
-  TextField,
-  InputAdornment,
+  Drawer,
   IconButton,
+  InputAdornment,
+  TextField,
+  Toolbar,
   Tooltip,
+  Typography,
+  useMediaQuery,
+  type Theme,
 } from "@mui/material";
+import { MyMenu } from "./Menu";
 import { HeaderProvider, useHeader } from "./HeaderContext";
+import {
+  DRAWER_CLOSED_WIDTH,
+  DRAWER_WIDTH,
+  appBarActionsSx,
+  appBarSx,
+  getDesktopDrawerSx,
+  layoutRootSx,
+  mainContentSx,
+  mobileDrawerSx,
+  searchFieldSx,
+  toolbarSx,
+} from "./Layout.styles";
 
-const MyAppBarContent = () => {
-  const translate = useTranslate();
+const LayoutContent = () => {
+  const { t } = useTranslation();
+  const isMobile = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.down("md"),
+  );
+  const [desktopOpen, setDesktopOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const {
+    title,
     actions,
     searchQuery,
     setSearchQuery,
@@ -34,141 +54,158 @@ const MyAppBarContent = () => {
     onToggleViewMode,
   } = useHeader();
 
+  const handleDrawerToggle = () => {
+    if (isMobile) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setDesktopOpen((prev) => !prev);
+    }
+  };
+
+  const drawerWidth = desktopOpen ? DRAWER_WIDTH : DRAWER_CLOSED_WIDTH;
+
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        width: "100%",
-        gap: 2,
-        height: 48, // Fixed height
-      }}
-    >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: { xs: 1, sm: 2 },
-          justifyContent: "flex-end",
-          flexGrow: 1, // Let it take the remaining space
-          minWidth: 0,
-        }}
-      >
-        {showSearch && (
-          <TextField
+    <Box sx={layoutRootSx}>
+      <AppBar position="fixed" sx={appBarSx}>
+        <Toolbar sx={toolbarSx}>
+          <IconButton
+            color="inherit"
+            edge="start"
+            onClick={handleDrawerToggle}
+            aria-label="toggle navigation"
             size="small"
-            variant="outlined"
-            placeholder={translate("ra.action.search") + "..."}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+          >
+            <MenuIcon />
+          </IconButton>
+
+          <Typography
+            variant="h6"
+            noWrap
+            component="div"
             sx={{
-              backgroundColor: "rgba(255, 255, 255, 0.15)",
-              borderRadius: 1,
-              width: { xs: "100%", sm: 300, md: 400 },
-              flexShrink: 0,
-              "& .MuiInputBase-root": {
-                color: "white",
-                height: 32,
-                fontSize: "0.875rem",
-                paddingLeft: "8px",
-              },
-              "& .MuiOutlinedInput-notchedOutline": {
-                border: "none",
-              },
-              "& .MuiInputBase-input": {
-                padding: "0 8px",
-                height: "100%",
-                "&::placeholder": {
-                  color: "rgba(255, 255, 255, 0.7)",
-                  opacity: 1,
-                },
-              },
+              fontSize: "1.05rem",
+              fontWeight: 500,
+              display: { xs: showSearch ? "none" : "block", sm: "block" },
             }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start" sx={{ mt: 0 }}>
-                  <SearchIcon sx={{ color: "white", fontSize: 18 }} />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <IconButton
-                      size="small"
-                      onClick={() => setSearchQuery("")}
-                      sx={{
-                        color: "white",
-                        p: 0.25,
-                        visibility: searchQuery ? "visible" : "hidden",
-                        pointerEvents: searchQuery ? "auto" : "none",
-                      }}
-                    >
-                      <ClearIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                    {onRefresh && (
-                      <Tooltip title={translate("ra.action.refresh")}>
-                        <IconButton
-                          size="small"
-                          onClick={onRefresh}
-                          sx={{ color: "white", p: 0.25 }}
+          >
+            {title || "PortURL"}
+          </Typography>
+
+          <Box sx={appBarActionsSx}>
+            {showSearch && (
+              <TextField
+                size="small"
+                variant="outlined"
+                placeholder={`${t("action.search")}...`}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                sx={searchFieldSx}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start" sx={{ mt: 0 }}>
+                        <SearchIcon sx={{ color: "white", fontSize: 18 }} />
+                      </InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                          }}
                         >
-                          <RefreshIcon sx={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                    {onToggleViewMode && (
-                      <Tooltip
-                        title={
-                          viewMode === "list"
-                            ? translate("ra.action.show_grid")
-                            : translate("ra.action.show_list")
-                        }
-                      >
-                        <IconButton
-                          size="small"
-                          onClick={onToggleViewMode}
-                          sx={{ color: "white", p: 0.25 }}
-                        >
-                          {viewMode === "list" ? (
-                            <GridViewIcon sx={{ fontSize: 16 }} />
-                          ) : (
-                            <ViewListIcon sx={{ fontSize: 16 }} />
+                          <IconButton
+                            size="small"
+                            onClick={() => setSearchQuery("")}
+                            sx={{
+                              color: "white",
+                              p: 0.25,
+                              visibility: searchQuery ? "visible" : "hidden",
+                              pointerEvents: searchQuery ? "auto" : "none",
+                            }}
+                          >
+                            <ClearIcon sx={{ fontSize: 16 }} />
+                          </IconButton>
+                          {onRefresh && (
+                            <Tooltip title={t("action.refresh")}>
+                              <IconButton
+                                size="small"
+                                onClick={onRefresh}
+                                sx={{ color: "white", p: 0.25 }}
+                              >
+                                <RefreshIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
                           )}
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                  </Box>
-                </InputAdornment>
-              ),
-            }}
-          />
-        )}
-        <Box
-          sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0 }}
+                          {onToggleViewMode && (
+                            <Tooltip
+                              title={
+                                viewMode === "list"
+                                  ? t("action.show_grid")
+                                  : t("action.show_list")
+                              }
+                            >
+                              <IconButton
+                                size="small"
+                                onClick={onToggleViewMode}
+                                sx={{ color: "white", p: 0.25 }}
+                              >
+                                {viewMode === "list" ? (
+                                  <GridViewIcon sx={{ fontSize: 16 }} />
+                                ) : (
+                                  <ViewListIcon sx={{ fontSize: 16 }} />
+                                )}
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                        </Box>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            )}
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+                alignItems: "center",
+                flexShrink: 0,
+              }}
+            >
+              {actions}
+            </Box>
+          </Box>
+        </Toolbar>
+      </AppBar>
+
+      {isMobile ? (
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          sx={mobileDrawerSx}
         >
-          {actions}
-        </Box>
+          <MyMenu open={true} onNavigate={() => setMobileOpen(false)} />
+        </Drawer>
+      ) : (
+        <Drawer variant="permanent" sx={getDesktopDrawerSx(drawerWidth)}>
+          <MyMenu open={desktopOpen} />
+        </Drawer>
+      )}
+
+      <Box component="main" sx={mainContentSx}>
+        <Outlet />
       </Box>
     </Box>
   );
 };
 
-const MyAppBar = () => (
-  <AppBar userMenu={false} toolbar={<></>}>
-    <MyAppBarContent />
-  </AppBar>
-);
-
-const MySidebar = (props: SidebarProps) => (
-  <Sidebar {...props} size={240} closedSize={50} />
-);
-
-export const Layout = ({ children }: { children: ReactNode }) => (
+export const Layout = () => (
   <HeaderProvider>
-    <RALayout menu={MyMenu} appBar={MyAppBar} sidebar={MySidebar}>
-      {children}
-      <CheckForApplicationUpdate />
-    </RALayout>
+    <LayoutContent />
   </HeaderProvider>
 );

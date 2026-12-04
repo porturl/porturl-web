@@ -11,5 +11,5 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode === "development",
     minify: "oxc",
   },
-  base: "./",
+  base: "/",
 }));

@@ -1,18 +1,26 @@
-import germanMessages from "ra-language-german";
-
 export const de = {
-  ...germanMessages,
-  ra: {
-    ...germanMessages.ra,
-    action: {
-      ...germanMessages.ra.action,
-      show_grid: "Als Gitter anzeigen",
-      show_list: "Als Liste anzeigen",
-    },
+  action: {
+    search: "Suchen",
+    refresh: "Aktualisieren",
+    save: "Speichern",
+    delete: "Löschen",
+    confirm: "Bestätigen",
+    show_grid: "Als Gitter anzeigen",
+    show_list: "Als Liste anzeigen",
+  },
+  notification: {
+    updated: "Element aktualisiert",
+    created: "Element erstellt",
+    deleted: "Element gelöscht",
+  },
+  validation: {
+    required: "Erforderlich",
+    minLength: "Muss mindestens {{min}} Zeichen lang sein",
   },
   resources: {
     applications: {
-      name: "Anwendung |||| Anwendungen",
+      name_one: "Anwendung",
+      name_other: "Anwendungen",
       fields: {
         name: "Name",
         url: "URL",
@@ -24,7 +32,8 @@ export const de = {
       },
     },
     categories: {
-      name: "Kategorie |||| Kategorien",
+      name_one: "Kategorie",
+      name_other: "Kategorien",
       fields: {
         name: "Name",
         description: "Beschreibung",
@@ -33,7 +42,8 @@ export const de = {
       },
     },
     users: {
-      name: "Benutzer |||| Benutzer",
+      name_one: "Benutzer",
+      name_other: "Benutzer",
       fields: {
         id: "ID",
         username: "Benutzername",
@@ -90,8 +100,11 @@ export const de = {
       "Sind Sie sicher, dass Sie diese Anwendung löschen möchten?",
     delete_category_confirm:
       "Sind Sie sicher, dass Sie diese Kategorie löschen möchten?",
+    delete_user_confirm:
+      "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten?",
     application_deleted: "Anwendung gelöscht",
     category_deleted: "Kategorie gelöscht",
+    user_deleted: "Benutzer gelöscht",
     add_actions: "Aktionen hinzufügen",
     user_profile: "Benutzerprofil",
     roles: "Rollen",

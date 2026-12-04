@@ -1,5 +1,6 @@
-import { useState, useCallback } from "react";
-import { useInput, useRecordContext, useTranslate } from "react-admin";
+import { useState, useCallback, type ChangeEvent } from "react";
+import { useController, type Control, type FieldPath, type FieldValues } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
   Box,
   Typography,
@@ -12,7 +13,13 @@ import {
   Slider,
 } from "@mui/material";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
-import Cropper, { Area } from "react-easy-crop";
+import Cropper, { type Area } from "react-easy-crop";
+
+export interface CroppedImageValue {
+  rawFile: File;
+  src: string;
+  title: string;
+}
 
 const getCroppedImg = async (
   imageSrc: string,
@@ -53,12 +60,23 @@ const getCroppedImg = async (
   });
 };
 
-const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
-  const record = useRecordContext();
-  const translate = useTranslate();
+interface ImageEditorProps<TFieldValues extends FieldValues> {
+  name: FieldPath<TFieldValues>;
+  control: Control<TFieldValues>;
+  label?: string;
+  existingIconUrl?: string;
+}
+
+const ImageEditor = <TFieldValues extends FieldValues>({
+  name,
+  control,
+  label,
+  existingIconUrl,
+}: ImageEditorProps<TFieldValues>) => {
+  const { t } = useTranslation();
   const {
     field: { value, onChange },
-  } = useInput({ source });
+  } = useController({ name, control });
 
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -66,10 +84,11 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  // Determine what to show as the current preview
-  // 1. Newly selected/cropped file (local blob URL)
-  // 2. Existing iconUrl from record
-  const currentPreview = value?.src || (record?.iconUrl as string | undefined);
+  const croppedValue = value as CroppedImageValue | string | undefined;
+  const currentPreview =
+    typeof croppedValue === "object" && croppedValue?.src
+      ? croppedValue.src
+      : existingIconUrl;
 
   const onCropComplete = useCallback(
     (_croppedArea: Area, croppedAreaPixels: Area) => {
@@ -78,7 +97,7 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
     [],
   );
 
-  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       const reader = new FileReader();
@@ -101,12 +120,12 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
           type: "image/png",
         });
 
-        // React Admin expects an object with rawFile and a local src for preview
-        onChange({
+        const nextValue: CroppedImageValue = {
           rawFile: file,
           src: URL.createObjectURL(croppedImageBlob),
           title: "icon.png",
-        });
+        };
+        onChange(nextValue);
         setIsDialogOpen(false);
       }
     } catch (e) {
@@ -139,15 +158,13 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
             borderColor: "primary.main",
             "&:hover": { opacity: 0.8 },
           }}
-          onClick={() =>
-            document.getElementById(`file-input-${source}`)?.click()
-          }
+          onClick={() => document.getElementById(`file-input-${name}`)?.click()}
         >
           {!currentPreview && <AddAPhotoIcon sx={{ fontSize: 40 }} />}
         </Avatar>
         <input
           type="file"
-          id={`file-input-${source}`}
+          id={`file-input-${name}`}
           accept="image/*"
           style={{ display: "none" }}
           onChange={onFileChange}
@@ -160,7 +177,7 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>{translate("custom.edit_icon")}</DialogTitle>
+        <DialogTitle>{t("custom.edit_icon")}</DialogTitle>
         <DialogContent sx={{ height: 400, position: "relative", p: 0 }}>
           {imageSrc && (
             <Cropper
@@ -180,9 +197,7 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
           sx={{ flexDirection: "column", alignItems: "stretch", px: 3, pb: 3 }}
         >
           <Box sx={{ px: 2, pb: 2 }}>
-            <Typography variant="caption">
-              {translate("custom.zoom")}
-            </Typography>
+            <Typography variant="caption">{t("custom.zoom")}</Typography>
             <Slider
               value={zoom}
               min={1}
@@ -193,10 +208,10 @@ const ImageEditor = ({ source, label }: { source: string; label?: string }) => {
           </Box>
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
             <Button onClick={() => setIsDialogOpen(false)}>
-              {translate("custom.cancel")}
+              {t("custom.cancel")}
             </Button>
             <Button variant="contained" onClick={handleSaveCrop}>
-              {translate("custom.apply")}
+              {t("custom.apply")}
             </Button>
           </Box>
         </DialogActions>

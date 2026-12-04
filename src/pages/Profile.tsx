@@ -1,10 +1,6 @@
-import {
-  useGetIdentity,
-  Loading,
-  Error,
-  useLogout,
-  useTranslate,
-} from "react-admin";
+import { useAuth } from "react-oidc-context";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import {
   Box,
   Card,
@@ -14,23 +10,34 @@ import {
   Divider,
   Chip,
   Button,
+  CircularProgress,
 } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { useHeader } from "../components/HeaderContext";
+import { useApi } from "../api/ApiContext";
 
 const Profile = () => {
-  const { data: identity, isLoading, error } = useGetIdentity();
-  const logout = useLogout();
-  const translate = useTranslate();
+  const auth = useAuth();
+  const { t } = useTranslation();
+  const { userApi } = useApi();
 
   useHeader({
-    title: translate("custom.user_profile"),
+    title: t("custom.user_profile"),
     actions: null,
     showSearch: false,
   });
 
-  if (isLoading) return <Loading />;
-  if (error) return <Error />;
+  const { data: roles, isLoading: isLoadingRoles } = useQuery({
+    queryKey: ["currentUser", "roles"],
+    queryFn: () => userApi.getCurrentUserRoles(),
+  });
+
+  const fullName =
+    auth.user?.profile.preferred_username ||
+    auth.user?.profile.name ||
+    auth.user?.profile.email;
+  const avatar = auth.user?.profile.picture;
+  const userId = auth.user?.profile.sub;
 
   return (
     <Box sx={{ p: 3 }}>
@@ -44,38 +51,44 @@ const Profile = () => {
           }}
         >
           <Avatar
-            src={identity?.avatar}
-            alt={identity?.fullName}
+            src={avatar}
+            alt={fullName}
             sx={{ width: 120, height: 120, mb: 2, fontSize: "3rem" }}
           >
-            {identity?.fullName?.[0]}
+            {fullName?.[0]}
           </Avatar>
           <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-            {identity?.fullName}
+            {fullName}
           </Typography>
           <Typography variant="body1" color="text.secondary" gutterBottom>
-            {identity?.id}
+            {userId}
           </Typography>
 
           <Divider sx={{ width: "100%", my: 3 }} />
 
           <Box sx={{ width: "100%", mb: 3 }}>
             <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              {translate("custom.roles")}
+              {t("custom.roles")}
             </Typography>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-              <Chip label="USER" variant="outlined" />
-            </Box>
+            {isLoadingRoles ? (
+              <CircularProgress size={20} />
+            ) : (
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                {(roles && roles.length > 0 ? roles : ["USER"]).map((role) => (
+                  <Chip key={role} label={role} variant="outlined" />
+                ))}
+              </Box>
+            )}
           </Box>
 
           <Button
             variant="outlined"
             color="error"
             startIcon={<LogoutIcon />}
-            onClick={() => logout()}
+            onClick={() => void auth.signoutRedirect()}
             fullWidth
           >
-            {translate("custom.logout")}
+            {t("custom.logout")}
           </Button>
         </CardContent>
       </Card>

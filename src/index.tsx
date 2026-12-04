@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { AuthProvider, AuthProviderProps } from "react-oidc-context";
+import "./i18n";
 import { App } from "./App";
 import { getOidcConfig } from "./services/oidcConfig";
 

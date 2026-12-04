@@ -1,4 +1,3 @@
-import { HttpError } from "react-admin";
 import {
   AdminApi,
   ApplicationApi,
@@ -26,6 +25,18 @@ export type {
   User,
   UserUpdateRequest,
 } from "../generated/api";
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly body: unknown;
+
+  constructor(message: string, status: number, body?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.body = body;
+  }
+}
 
 export interface PortUrlApiClients {
   adminApi: AdminApi;
@@ -64,7 +75,7 @@ const httpErrorMiddleware: Middleware = {
       }
     }
 
-    throw new HttpError(message, response.status, body);
+    throw new ApiError(message, response.status, body);
   },
 };
 

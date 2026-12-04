@@ -1,7 +1,5 @@
 import { fetchUtils, DataProvider } from "react-admin";
-import { openApiDataProvider } from "@api-platform/admin";
 import simpleRestProvider from "ra-data-simple-rest";
-import spec from "../openapi.yaml";
 
 export const removeTrailingSlash = (url: string) => {
   if (url.endsWith("/")) {
@@ -10,21 +8,15 @@ export const removeTrailingSlash = (url: string) => {
   return url;
 };
 
-export default async (
+export default (
   entrypoint: string,
   httpClient = fetchUtils.fetchJson,
-): Promise<DataProvider> => {
+): DataProvider => {
   const apiUrl = new URL(entrypoint, window.location.href);
   const normalizedEntrypoint = removeTrailingSlash(apiUrl.toString());
 
-  // We must provide an underlying REST provider to openApiDataProvider.
-  // We use simpleRestProvider which is compatible with our backend's ReactAdminConfig.
-  const baseDataProvider = await openApiDataProvider({
-    entrypoint: normalizedEntrypoint,
-    docEntrypoint: spec,
-    httpClient,
-    dataProvider: simpleRestProvider(normalizedEntrypoint, httpClient),
-  });
+  // Use simpleRestProvider directly, which is compatible with our backend's ReactAdminConfig.
+  const baseDataProvider = simpleRestProvider(normalizedEntrypoint, httpClient);
 
   // We decorate the standard provider with our custom icon upload logic and extra methods
   return {

@@ -1,6 +1,6 @@
 import simpleRestProvider from "./services/restDataProvider";
 import { useAuth } from "react-oidc-context";
-import { useMemo, useCallback, useEffect, useState } from "react";
+import { useMemo, useCallback, useEffect } from "react";
 import {
   Admin,
   Resource,
@@ -93,23 +93,14 @@ export const App = () => {
     [auth.user?.access_token],
   );
 
-  const [dataProvider, setDataProvider] = useState<DataProvider | null>(null);
-
-  useEffect(() => {
+  const dataProvider = useMemo<DataProvider | null>(() => {
     if (!auth.isAuthenticated) {
-      queueMicrotask(() => {
-        setDataProvider((prev) => (prev !== null ? null : prev));
-      });
-      return;
+      return null;
     }
+    const apiUrl = window.env?.apiUrl || "http://localhost:8080/api";
+    return simpleRestProvider(apiUrl, httpClient);
+  }, [auth.isAuthenticated, httpClient]);
 
-    if (dataProvider === null) {
-      const apiUrl = window.env?.apiUrl || "http://localhost:8080/api";
-      simpleRestProvider(apiUrl, httpClient).then((provider) => {
-        setDataProvider(provider);
-      });
-    }
-  }, [auth.isAuthenticated, httpClient, dataProvider]);
   if (auth.isLoading) {
     return <div>Loading...</div>;
   }

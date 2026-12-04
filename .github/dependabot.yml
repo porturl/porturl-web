@@ -11,10 +11,6 @@ updates:
       mui:
         patterns:
           - "@mui/*"
-      eslint:
-        patterns:
-          - "*eslint*"
-          - "@eslint/*"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

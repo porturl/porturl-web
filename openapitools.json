@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@openapitools/openapi-generator-cli/config.schema.json",
+  "spaces": 2,
+  "generator-cli": {
+    "version": "7.28.0",
+    "generators": {
+      "porturl": {
+        "generatorName": "typescript-fetch",
+        "inputSpec": "./src/openapi.yaml",
+        "output": "./src/generated/api",
+        "additionalProperties": {
+          "supportsES6": true,
+          "typescriptThreePlus": true,
+          "withoutRuntimeChecks": true
+        }
+      }
+    }
+  }
+}

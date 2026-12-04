@@ -98,8 +98,8 @@ export const App = () => {
       return null;
     }
     const apiUrl = window.env?.apiUrl || "http://localhost:8080/api";
-    return simpleRestProvider(apiUrl, httpClient);
-  }, [auth.isAuthenticated, httpClient]);
+    return simpleRestProvider(apiUrl, httpClient, auth.user?.access_token);
+  }, [auth.isAuthenticated, httpClient, auth.user?.access_token]);
 
   if (auth.isLoading) {
     return <div>Loading...</div>;

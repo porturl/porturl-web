@@ -3,6 +3,9 @@
 # =================================================================
 FROM node:25-alpine AS builder
 
+# Java runtime required by @openapitools/openapi-generator-cli during build
+RUN apk add --no-cache openjdk21-jre-headless
+
 # Set a default value for the project name
 ARG PROJECT_NAME=porturl-web
 WORKDIR /app

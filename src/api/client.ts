@@ -1,0 +1,98 @@
+import { HttpError } from "react-admin";
+import {
+  AdminApi,
+  ApplicationApi,
+  CategoryApi,
+  Configuration,
+  ImageApi,
+  UserApi,
+  type Middleware,
+} from "../generated/api";
+
+export type {
+  Application,
+  ApplicationCreateRequest,
+  ApplicationExport,
+  ApplicationUpdateRequest,
+  ApplicationWithRolesDto,
+  Category,
+  CategoryApplicationSortModeEnum,
+  CategoryExport,
+  CategoryReorderRequest,
+  ExportData,
+  ImageUploadResponse,
+  KeycloakClientDto,
+  MoveApplicationRequest,
+  User,
+  UserUpdateRequest,
+} from "../generated/api";
+
+export interface PortUrlApiClients {
+  adminApi: AdminApi;
+  applicationApi: ApplicationApi;
+  categoryApi: CategoryApi;
+  imageApi: ImageApi;
+  userApi: UserApi;
+}
+
+const stripApiSuffix = (url: string): string => {
+  const withoutTrailingSlash = url.endsWith("/") ? url.slice(0, -1) : url;
+  return withoutTrailingSlash.endsWith("/api")
+    ? withoutTrailingSlash.slice(0, -4)
+    : withoutTrailingSlash;
+};
+
+const httpErrorMiddleware: Middleware = {
+  post: async ({ response }) => {
+    if (response.ok) {
+      return response;
+    }
+
+    const text = await response.text();
+    let body: unknown = text;
+    let message = response.statusText || `HTTP ${response.status}`;
+
+    if (text) {
+      try {
+        const parsed = JSON.parse(text) as { message?: string };
+        body = parsed;
+        if (parsed && typeof parsed.message === "string" && parsed.message) {
+          message = parsed.message;
+        }
+      } catch {
+        message = text;
+      }
+    }
+
+    throw new HttpError(message, response.status, body);
+  },
+};
+
+export const createApiClients = (
+  entrypoint: string,
+  accessToken?: string,
+): PortUrlApiClients => {
+  const apiUrl = new URL(entrypoint, window.location.href);
+  const basePath = stripApiSuffix(apiUrl.toString());
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
+
+  const configuration = new Configuration({
+    basePath,
+    headers,
+    middleware: [httpErrorMiddleware],
+  });
+
+  return {
+    adminApi: new AdminApi(configuration),
+    applicationApi: new ApplicationApi(configuration),
+    categoryApi: new CategoryApi(configuration),
+    imageApi: new ImageApi(configuration),
+    userApi: new UserApi(configuration),
+  };
+};

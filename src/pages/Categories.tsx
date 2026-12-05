@@ -12,11 +12,14 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
+  FormControlLabel,
   IconButton,
   InputLabel,
   MenuItem,
   Select,
+  Switch,
   TextField,
+  Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useApi } from "../api/ApiContext";
@@ -31,12 +34,17 @@ interface CategoryFormValues {
   name: string;
   applicationSortMode: CategoryApplicationSortModeEnum;
   description: string;
+  isPersonal: boolean;
 }
 
 const CategoryFormFields = ({
   control,
+  showPersonalToggle = false,
+  showPersonalCaption = false,
 }: {
   control: ReturnType<typeof useForm<CategoryFormValues>>["control"];
+  showPersonalToggle?: boolean;
+  showPersonalCaption?: boolean;
 }) => {
   const { t } = useTranslation();
 
@@ -93,6 +101,30 @@ const CategoryFormFields = ({
           />
         )}
       />
+
+      {showPersonalToggle && (
+        <Controller
+          name="isPersonal"
+          control={control}
+          render={({ field }) => (
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={field.value}
+                  onChange={(_e, checked) => field.onChange(checked)}
+                />
+              }
+              label={t("custom.personal_category_toggle")}
+            />
+          )}
+        />
+      )}
+
+      {showPersonalCaption && (
+        <Typography variant="caption" color="text.secondary">
+          {t("custom.personal_category_create_hint")}
+        </Typography>
+      )}
     </Box>
   );
 };
@@ -124,6 +156,7 @@ export const CategoryEdit = () => {
       name: "",
       applicationSortMode: "ALPHABETICAL",
       description: "",
+      isPersonal: false,
     },
   });
 
@@ -133,6 +166,7 @@ export const CategoryEdit = () => {
         name: category.name ?? "",
         applicationSortMode: category.applicationSortMode ?? "ALPHABETICAL",
         description: category.description ?? "",
+        isPersonal: Boolean(category.isPersonal),
       });
     }
   }, [category, reset]);
@@ -155,6 +189,9 @@ export const CategoryEdit = () => {
       }),
     onSuccess: (updated: Category) => {
       void queryClient.invalidateQueries({ queryKey: ["categories"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["dashboard", "categories"],
+      });
       notify(t("notification.updated"), { type: "success" });
       refetch(undefined, undefined, updated.id, updated.name);
       handleClose();
@@ -212,9 +249,16 @@ export const CategoryCreate = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { refetch } = useOutletContext<DashboardOutletContext>();
-  const { categoryApi } = useApi();
+  const { categoryApi, userApi } = useApi();
   const notify = useNotify();
   const queryClient = useQueryClient();
+
+  const { data: userRoles = [] } = useQuery({
+    queryKey: ["users", "current", "roles"],
+    queryFn: () => userApi.getCurrentUserRoles(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const isAdmin = userRoles.includes("ROLE_ADMIN");
 
   const {
     control,
@@ -225,6 +269,7 @@ export const CategoryCreate = () => {
       name: "",
       applicationSortMode: "ALPHABETICAL",
       description: "",
+      isPersonal: false,
     },
   });
 
@@ -239,10 +284,14 @@ export const CategoryCreate = () => {
           name: values.name,
           applicationSortMode: values.applicationSortMode,
           description: values.description,
+          isPersonal: isAdmin ? values.isPersonal : true,
         },
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["categories"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["dashboard", "categories"],
+      });
       notify(t("notification.created"), { type: "success" });
       refetch();
       handleClose();
@@ -270,7 +319,11 @@ export const CategoryCreate = () => {
       </DialogTitle>
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))}>
         <DialogContent>
-          <CategoryFormFields control={control} />
+          <CategoryFormFields
+            control={control}
+            showPersonalToggle={isAdmin}
+            showPersonalCaption={!isAdmin}
+          />
         </DialogContent>
         <DialogActions sx={{ justifyContent: "space-between", px: 3, pb: 2 }}>
           <Button

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "../../api/ApiContext";
 import type { Application, Category } from "../../api/client";
 import type { CategoryWithApps } from "./types";
 
 export const useDashboardData = (searchQuery: string) => {
-  const { categoryApi } = useApi();
+  const { categoryApi, userApi } = useApi();
+  const queryClient = useQueryClient();
   const [localCategories, setLocalCategories] = useState<CategoryWithApps[]>(
     [],
   );
@@ -24,6 +25,17 @@ export const useDashboardData = (searchQuery: string) => {
     });
   }, []);
 
+  const { data: userRoles = [] } = useQuery({
+    queryKey: ["users", "current", "roles"],
+    queryFn: () => userApi.getCurrentUserRoles(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const isAdmin = useMemo(
+    () => userRoles.includes("ROLE_ADMIN"),
+    [userRoles],
+  );
+
   const {
     data: categories,
     isLoading,
@@ -34,6 +46,33 @@ export const useDashboardData = (searchQuery: string) => {
     queryFn: () => categoryApi.findAllCategories(),
   });
 
+  const syncCategoriesCache = useCallback(
+    (nextCategories: CategoryWithApps[]) => {
+      const stripped: Category[] = nextCategories.map((cat, index) => ({
+        id: cat.id,
+        name: cat.name,
+        sortOrder: index,
+        applicationSortMode: cat.applicationSortMode,
+        description: cat.description,
+        isPersonal: cat.isPersonal,
+      }));
+      queryClient.setQueryData<Category[]>(
+        ["dashboard", "categories"],
+        stripped,
+      );
+    },
+    [queryClient],
+  );
+
+  const reloadCategoryApps = useCallback((categoryId: number) => {
+    fetchingIds.current.delete(categoryId);
+    setLocalCategories((prev) =>
+      prev.map((c) =>
+        c.id === categoryId ? { ...c, isLoadingApps: true } : c,
+      ),
+    );
+  }, []);
+
   const handleRefresh = useCallback(
     (
       appId?: number,
@@ -42,6 +81,7 @@ export const useDashboardData = (searchQuery: string) => {
       newName?: string,
     ) => {
       if (categoryId !== undefined) {
+        fetchingIds.current.delete(categoryId);
         setLocalCategories((prev) =>
           prev.map((c) =>
             c.id === categoryId
@@ -57,11 +97,13 @@ export const useDashboardData = (searchQuery: string) => {
           const affectedIds = Array.from(
             new Set([...oldCategoryIds, ...newCategoryIds]),
           );
+          affectedIds.forEach((id) => fetchingIds.current.delete(id));
           return prev.map((c) =>
             affectedIds.includes(c.id) ? { ...c, isLoadingApps: true } : c,
           );
         });
       } else {
+        fetchingIds.current.clear();
         setRefreshCount((prev) => prev + 1);
         void refetch();
       }
@@ -160,10 +202,13 @@ export const useDashboardData = (searchQuery: string) => {
     localCategories,
     setLocalCategories,
     filteredCategories,
+    isAdmin,
     isLoading,
     error,
     refetch,
     handleRefresh,
+    syncCategoriesCache,
+    reloadCategoryApps,
     viewMode,
     handleToggleViewMode,
   };

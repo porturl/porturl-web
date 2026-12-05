@@ -70,10 +70,13 @@ export const ApplicationEdit = () => {
     enabled: Number.isFinite(applicationId),
   });
 
-  const { data: categories = [], isLoading: isLoadingCategories } = useQuery({
-    queryKey: ["categories"],
-    queryFn: () => categoryApi.findAllCategories(),
-  });
+  const { data: allCategories = [], isLoading: isLoadingCategories } = useQuery(
+    {
+      queryKey: ["categories", "global"],
+      queryFn: () => categoryApi.findAllCategories({ includeEmpty: true }),
+    },
+  );
+  const categories = allCategories.filter((c) => !c.isPersonal);
 
   const methods = useForm<ApplicationFormValues>({
     defaultValues: DEFAULT_VALUES,
@@ -195,10 +198,13 @@ export const ApplicationCreate = () => {
   const notify = useNotify();
   const queryClient = useQueryClient();
 
-  const { data: categories = [], isLoading: isLoadingCategories } = useQuery({
-    queryKey: ["categories"],
-    queryFn: () => categoryApi.findAllCategories(),
-  });
+  const { data: allCategories = [], isLoading: isLoadingCategories } = useQuery(
+    {
+      queryKey: ["categories", "global"],
+      queryFn: () => categoryApi.findAllCategories({ includeEmpty: true }),
+    },
+  );
+  const categories = allCategories.filter((c) => !c.isPersonal);
 
   const methods = useForm<ApplicationFormValues>({
     defaultValues: DEFAULT_VALUES,

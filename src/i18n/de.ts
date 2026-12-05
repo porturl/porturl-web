@@ -109,5 +109,34 @@ export const de = {
     user_profile: "Benutzerprofil",
     roles: "Rollen",
     logout: "Abmelden",
+    manage_categories: "Kategorien verwalten",
+    manage_categories_hint:
+      "Wählen Sie eine oder mehrere Kategorien, in denen diese Anwendung in Ihrem Layout erscheint.",
+    personal_category: "Persönlich",
+    personal_category_toggle: "Persönliche Kategorie (nur für Sie sichtbar)",
+    personal_category_create_hint:
+      "Diese Kategorie ist persönlich und nur für Sie sichtbar.",
+    sort_alphabetical: "Alphabetisch sortieren",
+    sort_custom: "Benutzerdefinierte Sortierung",
+    sort_mode_switched_custom:
+      'Sortierung für "{{name}}" auf benutzerdefiniert umgestellt',
+    reset_layout: "Layout auf Standard zurücksetzen",
+    reset_layout_confirm:
+      "Möchten Sie Ihre Kategoriereihenfolge und Anwendungszuordnungen auf den globalen Standard zurücksetzen?",
+    reset_layout_success: "Layout auf Standard zurückgesetzt",
+    save_as_default_layout: "Als globalen Standard speichern",
+    save_as_default_confirm:
+      "Ihre aktuelle globale Kategoriereihenfolge und Zuordnungen als Standard für alle Benutzer speichern?",
+    save_as_default_success: "Globales Standardlayout gespeichert",
+    layout_actions: "Layout-Optionen",
+    reorder_disabled_search:
+      "Suche leeren, um Kategorien und Anwendungen neu anzuordnen",
+    category_order_saved: "Kategoriereihenfolge gespeichert",
+    application_order_saved: "Anwendungsreihenfolge gespeichert",
+    application_moved: "Anwendung verschoben",
+    categories_updated: "Anwendungskategorien aktualisiert",
+    select_at_least_one_category: "Wählen Sie mindestens eine Kategorie aus",
+    empty_category_drop_hint: "Anwendungen hier ablegen",
+    drag_category: "Kategorie {{name}} verschieben",
   },
 };

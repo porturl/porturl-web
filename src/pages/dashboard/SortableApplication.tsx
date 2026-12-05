@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import FolderCopyIcon from "@mui/icons-material/FolderCopy";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
@@ -26,23 +27,27 @@ import { useNotify } from "../../components/NotificationContext";
 import { useApi } from "../../api/ApiContext";
 import type { Application } from "../../api/client";
 import {
+  appDropPlaceholderSx,
   gridAppActionAreaSx,
   gridAppAvatarSx,
   gridAppCardSx,
   listAppAvatarSx,
   listAppCardSx,
 } from "./Dashboard.styles";
+import { toAppDragId } from "./types";
 
 const ListViewItem = ({
   app,
   handleMenuOpen,
   attributes,
   listeners,
+  isDragging,
 }: {
   app: Application;
   handleMenuOpen: (e: MouseEvent<HTMLElement>) => void;
   attributes: DraggableAttributes;
   listeners: SyntheticListenerMap | undefined;
+  isDragging: boolean;
 }) => (
   <Card
     variant="outlined"
@@ -52,9 +57,18 @@ const ListViewItem = ({
     href={app.url}
     target="_blank"
     rel="noopener noreferrer"
-    sx={listAppCardSx}
+    draggable={false}
+    sx={isDragging ? [listAppCardSx, appDropPlaceholderSx] : listAppCardSx}
   >
-    <Box sx={{ display: "flex", alignItems: "center", p: 1, width: "100%" }}>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        p: 1,
+        width: "100%",
+        opacity: isDragging ? 0.25 : 1,
+      }}
+    >
       <Avatar src={app.iconUrl} alt={app.name} sx={listAppAvatarSx}>
         {app.name?.[0]}
       </Avatar>
@@ -96,11 +110,17 @@ export const SortableApplication = ({
   categoryId,
   refetch,
   viewMode,
+  isAdmin,
+  isDragDisabled,
+  onManageCategories,
 }: {
   app: Application;
   categoryId: number;
   refetch: () => void;
   viewMode: "list" | "grid";
+  isAdmin: boolean;
+  isDragDisabled: boolean;
+  onManageCategories: (app: Application) => void;
 }) => {
   const navigate = useNavigate();
   const notify = useNotify();
@@ -119,6 +139,8 @@ export const SortableApplication = ({
     },
   });
 
+  const sortableId = toAppDragId(categoryId, app.id ?? -1);
+
   const {
     attributes,
     listeners,
@@ -127,7 +149,8 @@ export const SortableApplication = ({
     transition,
     isDragging,
   } = useSortable({
-    id: `app-${app.id}`,
+    id: sortableId,
+    disabled: isDragDisabled,
     data: {
       type: "application",
       app,
@@ -138,7 +161,6 @@ export const SortableApplication = ({
   const style = {
     transform: CSS.Translate.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
   };
 
   const handleMenuOpen = (e: MouseEvent<HTMLElement>) => {
@@ -153,6 +175,13 @@ export const SortableApplication = ({
       e.preventDefault();
     }
     setAnchorEl(null);
+  };
+
+  const handleManageCategories = (e: MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    handleMenuClose();
+    onManageCategories(app);
   };
 
   const handleEdit = (e: MouseEvent) => {
@@ -176,6 +205,8 @@ export const SortableApplication = ({
     }
   };
 
+  const dragListeners = isDragDisabled ? undefined : listeners;
+
   return (
     <Grid
       size={{
@@ -183,21 +214,25 @@ export const SortableApplication = ({
         sm: viewMode === "grid" ? 4 : 12,
         md: viewMode === "grid" ? 4 : 12,
         lg: viewMode === "grid" ? 4 : 12,
-        xl: viewMode === "grid" ? 3 : 12,
+        xl: viewMode === "grid" ? 4 : 12,
       }}
       ref={setNodeRef}
       style={style}
     >
       {viewMode === "grid" ? (
-        <Card variant="outlined" sx={gridAppCardSx}>
-          <Box sx={{ position: "relative" }}>
+        <Card
+          variant="outlined"
+          sx={isDragging ? [gridAppCardSx, appDropPlaceholderSx] : gridAppCardSx}
+        >
+          <Box sx={{ position: "relative", opacity: isDragging ? 0.2 : 1 }}>
             <CardActionArea
               {...attributes}
-              {...listeners}
+              {...dragListeners}
               component="a"
               href={app.url}
               target="_blank"
               rel="noopener noreferrer"
+              draggable={false}
               sx={gridAppActionAreaSx}
             >
               <Avatar src={app.iconUrl} alt={app.name} sx={gridAppAvatarSx}>
@@ -213,6 +248,7 @@ export const SortableApplication = ({
             </CardActionArea>
             <IconButton
               size="small"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={handleMenuOpen}
               sx={{ position: "absolute", top: 4, right: 4 }}
             >
@@ -225,7 +261,8 @@ export const SortableApplication = ({
           app={app}
           handleMenuOpen={handleMenuOpen}
           attributes={attributes}
-          listeners={listeners}
+          listeners={dragListeners}
+          isDragging={isDragging}
         />
       )}
       <Menu
@@ -234,18 +271,28 @@ export const SortableApplication = ({
         onClose={() => handleMenuClose()}
         onClick={(e) => e.stopPropagation()}
       >
-        <MenuItem onClick={handleEdit}>
+        <MenuItem onClick={handleManageCategories}>
           <ListItemIcon>
-            <EditIcon fontSize="small" />
+            <FolderCopyIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>{t("custom.edit")}</ListItemText>
+          <ListItemText>{t("custom.manage_categories")}</ListItemText>
         </MenuItem>
-        <MenuItem onClick={handleDelete} sx={{ color: "error.main" }}>
-          <ListItemIcon>
-            <DeleteIcon fontSize="small" color="error" />
-          </ListItemIcon>
-          <ListItemText>{t("custom.delete")}</ListItemText>
-        </MenuItem>
+        {isAdmin && (
+          <MenuItem onClick={handleEdit}>
+            <ListItemIcon>
+              <EditIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t("custom.edit")}</ListItemText>
+          </MenuItem>
+        )}
+        {isAdmin && (
+          <MenuItem onClick={handleDelete} sx={{ color: "error.main" }}>
+            <ListItemIcon>
+              <DeleteIcon fontSize="small" color="error" />
+            </ListItemIcon>
+            <ListItemText>{t("custom.delete")}</ListItemText>
+          </MenuItem>
+        )}
       </Menu>
     </Grid>
   );

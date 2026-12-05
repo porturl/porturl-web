@@ -106,5 +106,33 @@ export const en = {
     user_profile: "User Profile",
     roles: "Roles",
     logout: "Logout",
+    manage_categories: "Manage Categories",
+    manage_categories_hint:
+      "Choose one or more categories where this application appears in your layout.",
+    personal_category: "Personal",
+    personal_category_toggle: "Personal category (only visible to you)",
+    personal_category_create_hint:
+      "This category will be personal and only visible to you.",
+    sort_alphabetical: "Sort alphabetically",
+    sort_custom: "Custom sort order",
+    sort_mode_switched_custom: 'Switched "{{name}}" to custom sort order',
+    reset_layout: "Reset layout to default",
+    reset_layout_confirm:
+      "Reset your category order and application placements to the global default?",
+    reset_layout_success: "Layout reset to default",
+    save_as_default_layout: "Save as global default",
+    save_as_default_confirm:
+      "Save your current global category order and placements as the default for all users?",
+    save_as_default_success: "Global default layout saved",
+    layout_actions: "Layout options",
+    reorder_disabled_search:
+      "Clear search to reorder categories and applications",
+    category_order_saved: "Category order saved",
+    application_order_saved: "Application order saved",
+    application_moved: "Application moved",
+    categories_updated: "Application categories updated",
+    select_at_least_one_category: "Select at least one category",
+    empty_category_drop_hint: "Drop applications here",
+    drag_category: "Drag category {{name}}",
   },
 };

@@ -1,6 +1,5 @@
 import {
   alpha,
-  Avatar,
   Box,
   Card,
   Chip,
@@ -11,6 +10,7 @@ import {
   defaultDropAnimationSideEffects,
   DragOverlay,
 } from "@dnd-kit/core";
+import { AppAvatar } from "../../components/AppAvatar";
 import { useAppTheme } from "../../theme";
 import {
   categoryHeaderSx,
@@ -101,7 +101,7 @@ export const DashboardDragOverlay = ({
                         flexDirection: "column",
                         alignItems: "center",
                         p: 1,
-                        borderRadius: 1.5,
+                        borderRadius: "12px",
                         bgcolor: translucentAppBackground
                           ? "transparent"
                           : theme.palette.surface.card,
@@ -109,25 +109,12 @@ export const DashboardDragOverlay = ({
                         borderColor: theme.palette.surface.border,
                       })}
                     >
-                      <Avatar
-                        src={app.iconUrl}
-                        alt={app.name}
-                        variant="rounded"
-                        sx={(theme) => ({
-                          width: 28,
-                          height: 28,
-                          mb: 0.5,
-                          fontSize: "0.75rem",
-                          bgcolor:
-                            translucentAppBackground && app.iconUrl
-                              ? "transparent"
-                              : theme.palette.surface.iconBg,
-                          color: theme.palette.text.primary,
-                          "& img": { objectFit: "contain" },
-                        })}
-                      >
-                        {app.name?.[0]}
-                      </Avatar>
+                      <AppAvatar
+                        name={app.name}
+                        iconUrl={app.iconUrl}
+                        size={28}
+                        sx={{ mb: 0.5 }}
+                      />
                       <Typography
                         variant="caption"
                         noWrap
@@ -164,23 +151,12 @@ export const DashboardDragOverlay = ({
           </Box>
         ) : activeData.type === "application" && activeData.app ? (
           <Card variant="outlined" sx={dragOverlayAppSx}>
-            <Avatar
-              src={activeData.app.iconUrl}
-              variant="rounded"
-              sx={(theme) => ({
-                width: 36,
-                height: 36,
-                mr: 1.5,
-                bgcolor:
-                  translucentAppBackground && activeData.app?.iconUrl
-                    ? "transparent"
-                    : theme.palette.surface.iconBg,
-                color: theme.palette.text.primary,
-                "& img": { objectFit: "contain" },
-              })}
-            >
-              {activeData.app.name?.[0]}
-            </Avatar>
+            <AppAvatar
+              name={activeData.app.name}
+              iconUrl={activeData.app.iconUrl}
+              size={36}
+              sx={{ mr: 1.5 }}
+            />
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }} noWrap>
               {activeData.app.name}
             </Typography>

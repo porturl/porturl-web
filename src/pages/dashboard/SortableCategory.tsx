@@ -189,6 +189,7 @@ export const SortableCategory = ({
                     size="small"
                     sx={(theme) => ({
                       height: 20,
+                      borderRadius: "6px",
                       fontSize: "0.68rem",
                       fontWeight: 600,
                       bgcolor: alpha(
@@ -298,7 +299,7 @@ export const SortableCategory = ({
                     py: 3,
                     px: 2,
                     textAlign: "center",
-                    borderRadius: 1.5,
+                    borderRadius: "10px",
                     border: "1px dashed",
                     borderColor: "divider",
                   }}

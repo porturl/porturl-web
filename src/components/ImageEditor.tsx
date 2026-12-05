@@ -5,6 +5,7 @@ import {
   Box,
   Typography,
   Avatar,
+  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -65,6 +66,8 @@ interface ImageEditorProps<TFieldValues extends FieldValues> {
   control: Control<TFieldValues>;
   label?: string;
   existingIconUrl?: string;
+  previewOverrideUrl?: string;
+  isLoading?: boolean;
 }
 
 const ImageEditor = <TFieldValues extends FieldValues>({
@@ -72,6 +75,8 @@ const ImageEditor = <TFieldValues extends FieldValues>({
   control,
   label,
   existingIconUrl,
+  previewOverrideUrl,
+  isLoading = false,
 }: ImageEditorProps<TFieldValues>) => {
   const { t } = useTranslation();
   const {
@@ -88,7 +93,7 @@ const ImageEditor = <TFieldValues extends FieldValues>({
   const currentPreview =
     typeof croppedValue === "object" && croppedValue?.src
       ? croppedValue.src
-      : existingIconUrl;
+      : previewOverrideUrl || existingIconUrl;
 
   const onCropComplete = useCallback(
     (_croppedArea: Area, croppedAreaPixels: Area) => {
@@ -139,7 +144,7 @@ const ImageEditor = <TFieldValues extends FieldValues>({
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        my: 2,
+        my: 1,
       }}
     >
       {label && (
@@ -150,18 +155,43 @@ const ImageEditor = <TFieldValues extends FieldValues>({
       <Box sx={{ position: "relative" }}>
         <Avatar
           src={currentPreview}
-          sx={{
-            width: 120,
-            height: 120,
-            cursor: "pointer",
+          sx={(theme) => ({
+            width: 112,
+            height: 112,
+            cursor: isLoading ? "wait" : "pointer",
             border: "2px solid",
             borderColor: "primary.main",
+            bgcolor: currentPreview
+              ? theme.palette.surface.category
+              : theme.palette.surface.elevated,
+            opacity: isLoading ? 0.5 : 1,
+            "& img": {
+              objectFit: "contain",
+              padding: "10px",
+            },
             "&:hover": { opacity: 0.8 },
+          })}
+          onClick={() => {
+            if (!isLoading) {
+              document.getElementById(`file-input-${name}`)?.click();
+            }
           }}
-          onClick={() => document.getElementById(`file-input-${name}`)?.click()}
         >
-          {!currentPreview && <AddAPhotoIcon sx={{ fontSize: 40 }} />}
+          {!currentPreview && <AddAPhotoIcon sx={{ fontSize: 36 }} />}
         </Avatar>
+        {isLoading && (
+          <CircularProgress
+            size={28}
+            sx={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              mt: "-14px",
+              ml: "-14px",
+              pointerEvents: "none",
+            }}
+          />
+        )}
         <input
           type="file"
           id={`file-input-${name}`}

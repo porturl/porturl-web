@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from "react-router";
 import { useAuth } from "react-oidc-context";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
@@ -14,6 +15,7 @@ import {
   ListItemText,
   Tooltip,
 } from "@mui/material";
+import { useApi } from "../api/ApiContext";
 
 interface MyMenuProps {
   open: boolean;
@@ -24,6 +26,14 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
   const auth = useAuth();
   const { t } = useTranslation();
   const location = useLocation();
+  const { userApi } = useApi();
+
+  const { data: userRoles = [] } = useQuery({
+    queryKey: ["users", "current", "roles"],
+    queryFn: () => userApi.getCurrentUserRoles(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const isAdmin = userRoles.includes("ROLE_ADMIN");
 
   const fullName =
     auth.user?.profile.preferred_username ||
@@ -43,12 +53,16 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
       icon: <DashboardIcon />,
       selected: isDashboardActive,
     },
-    {
-      to: "/users",
-      label: t("pages.users"),
-      icon: <PeopleIcon />,
-      selected: location.pathname.startsWith("/users"),
-    },
+    ...(isAdmin
+      ? [
+          {
+            to: "/users",
+            label: t("pages.users"),
+            icon: <PeopleIcon />,
+            selected: location.pathname.startsWith("/users"),
+          },
+        ]
+      : []),
     {
       to: "/settings",
       label: t("pages.settings"),

@@ -18,12 +18,11 @@ export const dashboardGridSx = (viewMode: "list" | "grid"): SxProps<Theme> => ({
 });
 
 export const getListAppCardSx = (translucent: boolean): SxProps<Theme> => (theme) => ({
-  mb: 0.5,
   display: "flex",
   alignItems: "center",
   transition:
     "border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease",
-  borderRadius: 2,
+  borderRadius: "12px",
   cursor: "pointer",
   width: "100%",
   textDecoration: "none",
@@ -70,44 +69,13 @@ export const getListAppCardSx = (translucent: boolean): SxProps<Theme> => (theme
   },
 });
 
-export const getListAppAvatarSx = (
-  translucent: boolean,
-  hasIcon: boolean,
-): SxProps<Theme> => (theme) => ({
-  width: 34,
-  height: 34,
-  mr: 2,
-  fontSize: "0.875rem",
-  borderRadius: 1.5,
-  color: theme.palette.text.primary,
-  ...(hasIcon
-    ? {
-        bgcolor: "transparent",
-        border: "none",
-        "& img": {
-          objectFit: "contain",
-        },
-      }
-    : translucent
-      ? {
-          bgcolor: alpha(theme.palette.primary.main, 0.14),
-          color: theme.palette.primary.main,
-          border: "none",
-        }
-      : {
-          bgcolor: theme.palette.surface.iconBg,
-          border: "1px solid",
-          borderColor: theme.palette.surface.border,
-        }),
-});
-
 export const getGridAppCardSx = (translucent: boolean): SxProps<Theme> => (theme) => ({
   height: "100%",
   display: "flex",
   flexDirection: "column",
   transition:
     "border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease",
-  borderRadius: 2.5,
+  borderRadius: "12px",
   "& .app-menu-btn": {
     opacity: 0,
     transition: "opacity 0.15s ease",
@@ -163,36 +131,6 @@ export const gridAppActionAreaSx: SxProps<Theme> = {
   WebkitUserSelect: "none",
 };
 
-export const getGridAppAvatarSx = (
-  translucent: boolean,
-  hasIcon: boolean,
-): SxProps<Theme> => (theme) => ({
-  width: translucent ? 52 : 48,
-  height: translucent ? 52 : 48,
-  mb: 1,
-  borderRadius: 2,
-  color: theme.palette.text.primary,
-  ...(hasIcon
-    ? {
-        bgcolor: "transparent",
-        border: "none",
-        "& img": {
-          objectFit: "contain",
-        },
-      }
-    : translucent
-      ? {
-          bgcolor: alpha(theme.palette.primary.main, 0.14),
-          color: theme.palette.primary.main,
-          border: "none",
-        }
-      : {
-          bgcolor: theme.palette.surface.iconBg,
-          border: "1px solid",
-          borderColor: theme.palette.surface.border,
-        }),
-});
-
 export const categoryContainerSx = (
   isDragging: boolean,
   isDropOver: boolean,
@@ -200,7 +138,7 @@ export const categoryContainerSx = (
   width: "100%",
   display: "flex",
   flexDirection: "column",
-  borderRadius: 3,
+  borderRadius: "16px",
   overflow: "hidden",
   transition:
     "border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease",
@@ -253,7 +191,7 @@ export const dragHandleSx: SxProps<Theme> = (theme) => ({
 });
 
 export const appDropPlaceholderSx: SxProps<Theme> = (theme) => ({
-  borderRadius: 2.5,
+  borderRadius: "12px",
   border: "2px dashed",
   borderColor: "primary.main",
   bgcolor: alpha(theme.palette.primary.main, 0.08),
@@ -263,7 +201,7 @@ export const appDropPlaceholderSx: SxProps<Theme> = (theme) => ({
 export const dragOverlayCategorySx: SxProps<Theme> = (theme) => ({
   cursor: "grabbing",
   bgcolor: theme.palette.surface.category,
-  borderRadius: 3,
+  borderRadius: "16px",
   overflow: "hidden",
   boxShadow: theme.shadows[16],
   border: "2px solid",
@@ -279,7 +217,7 @@ export const dragOverlayCategorySx: SxProps<Theme> = (theme) => ({
 
 export const dragOverlayAppSx: SxProps<Theme> = (theme) => ({
   width: 240,
-  borderRadius: 2.5,
+  borderRadius: "12px",
   boxShadow: theme.shadows[12],
   border: "2px solid",
   borderColor: "primary.main",

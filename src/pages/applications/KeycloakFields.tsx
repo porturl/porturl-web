@@ -42,7 +42,7 @@ export const KeycloakFields = ({
         p: 2,
         border: "1px solid",
         borderColor: "divider",
-        borderRadius: 1,
+        borderRadius: "10px",
         display: "flex",
         flexDirection: "column",
         gap: 2,

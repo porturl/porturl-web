@@ -171,6 +171,7 @@ export function createAppTheme(
           root: {
             backgroundColor: tokens.card,
             borderColor: tokens.border,
+            borderRadius: 16,
             backgroundImage: "none",
           },
         },

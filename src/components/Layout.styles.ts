@@ -32,7 +32,7 @@ export const appBarActionsSx: SxProps<Theme> = {
 
 export const searchFieldSx: SxProps<Theme> = (theme) => ({
   backgroundColor: theme.palette.surface.elevated,
-  borderRadius: 999,
+  borderRadius: "999px",
   width: { xs: "100%", sm: 300, md: 400 },
   flexShrink: 0,
   "& .MuiInputBase-root": {
@@ -40,7 +40,7 @@ export const searchFieldSx: SxProps<Theme> = (theme) => ({
     height: 34,
     fontSize: "0.875rem",
     paddingLeft: "10px",
-    borderRadius: 999,
+    borderRadius: "999px",
   },
   "& .MuiOutlinedInput-notchedOutline": {
     borderColor: "transparent",

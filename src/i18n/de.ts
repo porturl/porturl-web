@@ -155,5 +155,15 @@ export const de = {
     translucent_app_background: "Durchscheinender Anwendungshintergrund",
     translucent_app_background_hint:
       "Entfernt Kartenrahmen und Symbolboxen für eine schlichtere Symbolansicht.",
+    select_icon: "Icon auswählen",
+    search_icons_placeholder:
+      "Homelab-Icons suchen (z. B. Jellyfin, Grafana)...",
+    no_icons_found: "Keine passenden Icons gefunden",
+    browse_icons: "Icons durchsuchen",
+    fetch_from_url: "Von URL abrufen",
+    suggested_icons: "Vorgeschlagene Icons",
+    icon_fetched: "Icon abgerufen und gespeichert",
+    icon_fetch_failed: "Icon konnte nicht abgerufen werden",
+    favicon_not_found: "Unter dieser URL wurde kein Icon gefunden",
   },
 };

@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -53,9 +54,15 @@ import {
 } from "../theme";
 
 const Settings = () => {
-  const { adminApi } = useApi();
+  const { adminApi, userApi } = useApi();
   const notify = useNotify();
   const { t } = useTranslation();
+  const { data: userRoles = [] } = useQuery({
+    queryKey: ["users", "current", "roles"],
+    queryFn: () => userApi.getCurrentUserRoles(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const isAdmin = userRoles.includes("ROLE_ADMIN");
   const {
     themeMode,
     resolvedMode,
@@ -305,7 +312,7 @@ const Settings = () => {
                         alignItems: "center",
                         gap: 1.25,
                         p: 1.25,
-                        borderRadius: 2,
+                        borderRadius: "12px",
                         textAlign: "left",
                         border: "2px solid",
                         borderColor: selected
@@ -503,59 +510,61 @@ const Settings = () => {
       </Card>
 
       {/* Admin Operations */}
-      <Card variant="outlined">
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            {t("custom.admin_operations")}
-          </Typography>
-          <Divider sx={{ mb: 2 }} />
+      {isAdmin && (
+        <Card variant="outlined">
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              {t("custom.admin_operations")}
+            </Typography>
+            <Divider sx={{ mb: 2 }} />
 
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Box>
-              <Typography variant="subtitle1" gutterBottom>
-                {t("custom.export")}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                {t("custom.export_description")}
-              </Typography>
-              <Button
-                variant="outlined"
-                startIcon={<FileDownloadIcon />}
-                onClick={handleExport}
-                disabled={loading}
-              >
-                {t("custom.export")}
-              </Button>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <Box>
+                <Typography variant="subtitle1" gutterBottom>
+                  {t("custom.export")}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                  {t("custom.export_description")}
+                </Typography>
+                <Button
+                  variant="outlined"
+                  startIcon={<FileDownloadIcon />}
+                  onClick={handleExport}
+                  disabled={loading}
+                >
+                  {t("custom.export")}
+                </Button>
+              </Box>
+
+              <Divider />
+
+              <Box>
+                <Typography variant="subtitle1" gutterBottom color="error">
+                  {t("custom.import")}
+                </Typography>
+                <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 2 }}>
+                  {t("custom.import_description")}
+                </Alert>
+                <Button
+                  variant="contained"
+                  color="error"
+                  startIcon={<FileUploadIcon />}
+                  component="label"
+                  disabled={loading}
+                >
+                  {t("custom.import")}
+                  <input
+                    type="file"
+                    hidden
+                    accept=".json"
+                    onChange={handleImport}
+                  />
+                </Button>
+              </Box>
             </Box>
-
-            <Divider />
-
-            <Box>
-              <Typography variant="subtitle1" gutterBottom color="error">
-                {t("custom.import")}
-              </Typography>
-              <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 2 }}>
-                {t("custom.import_description")}
-              </Alert>
-              <Button
-                variant="contained"
-                color="error"
-                startIcon={<FileUploadIcon />}
-                component="label"
-                disabled={loading}
-              >
-                {t("custom.import")}
-                <input
-                  type="file"
-                  hidden
-                  accept=".json"
-                  onChange={handleImport}
-                />
-              </Button>
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </Box>
   );
 };

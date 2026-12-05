@@ -3,7 +3,6 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
-  Avatar,
   Box,
   Card,
   CardActionArea,
@@ -13,29 +12,42 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import FolderCopyIcon from "@mui/icons-material/FolderCopy";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import ShieldIcon from "@mui/icons-material/Shield";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useNotify } from "../../components/NotificationContext";
+import { AppAvatar } from "../../components/AppAvatar";
 import { useApi } from "../../api/ApiContext";
 import type { Application } from "../../api/client";
 import { useAppTheme } from "../../theme";
 import {
   appDropPlaceholderSx,
-  getGridAppAvatarSx,
   getGridAppCardSx,
-  getListAppAvatarSx,
   getListAppCardSx,
   gridAppActionAreaSx,
 } from "./Dashboard.styles";
 import { toAppDragId } from "./types";
+
+const getHostname = (rawUrl?: string): string => {
+  if (!rawUrl) return "";
+  try {
+    return new URL(rawUrl).hostname;
+  } catch {
+    return rawUrl;
+  }
+};
+
+const isAppLinked = (app: Application): boolean =>
+  Boolean(app.isLinked ?? (app.clientId && app.clientId.trim().length > 0));
 
 const ListViewItem = ({
   app,
@@ -45,6 +57,7 @@ const ListViewItem = ({
   isDragging,
   translucent,
   isMenuOpen,
+  linkedTooltip,
 }: {
   app: Application;
   handleMenuOpen: (e: MouseEvent<HTMLElement>) => void;
@@ -53,8 +66,10 @@ const ListViewItem = ({
   isDragging: boolean;
   translucent: boolean;
   isMenuOpen: boolean;
+  linkedTooltip: string;
 }) => {
   const cardSx = getListAppCardSx(translucent);
+  const linked = isAppLinked(app);
   return (
     <Card
       variant="outlined"
@@ -76,14 +91,12 @@ const ListViewItem = ({
           opacity: isDragging ? 0.25 : 1,
         }}
       >
-        <Avatar
-          src={app.iconUrl}
-          alt={app.name}
-          variant="rounded"
-          sx={getListAppAvatarSx(translucent, Boolean(app.iconUrl))}
-        >
-          {app.name?.[0]}
-        </Avatar>
+        <AppAvatar
+          name={app.name}
+          iconUrl={app.iconUrl}
+          size={34}
+          sx={{ mr: 2 }}
+        />
         <Box
           sx={{
             flexGrow: 1,
@@ -102,9 +115,21 @@ const ListViewItem = ({
             noWrap
             sx={{ opacity: 0.7 }}
           >
-            {app.url ? new URL(app.url).hostname : ""}
+            {getHostname(app.url)}
           </Typography>
         </Box>
+        {linked && (
+          <Tooltip title={linkedTooltip}>
+            <ShieldIcon
+              sx={{
+                fontSize: 18,
+                color: "primary.main",
+                flexShrink: 0,
+                mr: 0.5,
+              }}
+            />
+          </Tooltip>
+        )}
         <Box
           className="app-menu-btn"
           data-open={isMenuOpen ? "true" : "false"}
@@ -224,6 +249,8 @@ export const SortableApplication = ({
   const dragListeners = isDragDisabled ? undefined : listeners;
   const gridCardSx = getGridAppCardSx(translucentAppBackground);
   const isMenuOpen = Boolean(anchorEl);
+  const linked = isAppLinked(app);
+  const linkedTooltip = t("custom.linked_to_keycloak");
 
   return (
     <Grid
@@ -253,17 +280,37 @@ export const SortableApplication = ({
               draggable={false}
               sx={gridAppActionAreaSx}
             >
-              <Avatar
-                src={app.iconUrl}
-                alt={app.name}
-                variant="rounded"
-                sx={getGridAppAvatarSx(
-                  translucentAppBackground,
-                  Boolean(app.iconUrl),
+              <Box sx={{ position: "relative", display: "inline-flex", mb: 1 }}>
+                <AppAvatar
+                  name={app.name}
+                  iconUrl={app.iconUrl}
+                  size={translucentAppBackground ? 52 : 48}
+                />
+                {linked && (
+                  <Tooltip title={linkedTooltip}>
+                    <Box
+                      sx={(theme) => ({
+                        position: "absolute",
+                        bottom: -4,
+                        right: -4,
+                        width: 20,
+                        height: 20,
+                        borderRadius: "50%",
+                        bgcolor: translucentAppBackground
+                          ? theme.palette.surface.category
+                          : theme.palette.surface.card,
+                        border: "1px solid",
+                        borderColor: theme.palette.surface.border,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      })}
+                    >
+                      <ShieldIcon sx={{ fontSize: 13, color: "primary.main" }} />
+                    </Box>
+                  </Tooltip>
                 )}
-              >
-                {app.name?.[0]}
-              </Avatar>
+              </Box>
               <Typography
                 variant="subtitle2"
                 sx={{ fontWeight: 600, lineHeight: 1.2, width: "100%" }}
@@ -293,6 +340,7 @@ export const SortableApplication = ({
           isDragging={isDragging}
           translucent={translucentAppBackground}
           isMenuOpen={isMenuOpen}
+          linkedTooltip={linkedTooltip}
         />
       )}
       <Menu

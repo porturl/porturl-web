@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useAuth } from "react-oidc-context";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import {
@@ -6,12 +6,13 @@ import {
   QueryCache,
   QueryClient,
   QueryClientProvider,
+  useQuery,
 } from "@tanstack/react-query";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { AppThemeProvider } from "./theme";
 import { Layout } from "./components/Layout";
 import { NotificationProvider } from "./components/NotificationContext";
-import { ApiProvider } from "./api/ApiContext";
+import { ApiProvider, useApi } from "./api/ApiContext";
 import { ApiError } from "./api/client";
 import Dashboard from "./pages/dashboard";
 import { ApplicationCreate, ApplicationEdit } from "./pages/applications";
@@ -19,6 +20,29 @@ import { CategoryCreate, CategoryEdit } from "./pages/Categories";
 import { UserCreate, UserEdit, UserList } from "./pages/users";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+
+const AdminRoute = ({ children }: { children: ReactNode }) => {
+  const { userApi } = useApi();
+  const { data: userRoles = [], isLoading } = useQuery({
+    queryKey: ["users", "current", "roles"],
+    queryFn: () => userApi.getCurrentUserRoles(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+        <CircularProgress size={28} />
+      </Box>
+    );
+  }
+
+  if (!userRoles.includes("ROLE_ADMIN")) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+};
 
 const AppContent = () => {
   const auth = useAuth();
@@ -152,9 +176,30 @@ const AppContent = () => {
                   />
                   <Route path="categories/:id" element={<CategoryEdit />} />
                 </Route>
-                <Route path="/users" element={<UserList />} />
-                <Route path="/users/create" element={<UserCreate />} />
-                <Route path="/users/:id" element={<UserEdit />} />
+                <Route
+                  path="/users"
+                  element={
+                    <AdminRoute>
+                      <UserList />
+                    </AdminRoute>
+                  }
+                />
+                <Route
+                  path="/users/create"
+                  element={
+                    <AdminRoute>
+                      <UserCreate />
+                    </AdminRoute>
+                  }
+                />
+                <Route
+                  path="/users/:id"
+                  element={
+                    <AdminRoute>
+                      <UserEdit />
+                    </AdminRoute>
+                  }
+                />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

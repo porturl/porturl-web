@@ -151,5 +151,14 @@ export const en = {
     translucent_app_background: "Translucent application background",
     translucent_app_background_hint:
       "Remove card borders and icon frames for a cleaner icon-only look.",
+    select_icon: "Select Icon",
+    search_icons_placeholder: "Search homelab icons (e.g. Jellyfin, Grafana)...",
+    no_icons_found: "No matching icons found",
+    browse_icons: "Browse Icons",
+    fetch_from_url: "Fetch from URL",
+    suggested_icons: "Suggested icons",
+    icon_fetched: "Icon fetched and saved",
+    icon_fetch_failed: "Could not fetch icon",
+    favicon_not_found: "Could not find an icon at this URL",
   },
 };

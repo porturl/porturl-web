@@ -6,11 +6,56 @@
             name="viewport"
             content="minimum-scale=1, initial-scale=1, width=device-width, shrink-to-fit=no"
         />
-        <meta name="theme-color" content="#000000" />
+        <meta name="color-scheme" content="light dark" />
+        <script>
+            try {
+                var storedMode = localStorage.getItem("porturl-theme-mode");
+                if (storedMode === "light" || storedMode === "dark") {
+                    document.querySelector('meta[name="color-scheme"]').content = storedMode;
+                }
+            } catch (e) {}
+        </script>
+        <meta name="theme-color" content="#F1F5F9" />
         <link rel="manifest" href="./manifest.json" />
         <link rel="shortcut icon" href="./favicon.ico" />
-        <title>porturl-web</title>
+        <title>PortURL</title>
         <style>
+            :root {
+                color-scheme: light dark;
+                --loader-bg-light: #f8fafc;
+                --loader-bg-dark: #0e1117;
+                --loader-accent-light: #4f46e5;
+                --loader-accent-dark: #818cf8;
+                --loader-bg: var(--loader-bg-light);
+                --loader-accent: var(--loader-accent-light);
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --loader-bg: var(--loader-bg-dark);
+                    --loader-accent: var(--loader-accent-dark);
+                }
+            }
+
+            :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+                color-scheme: dark;
+                --loader-bg: var(--loader-bg-dark);
+                --loader-accent: var(--loader-accent-dark);
+            }
+
+            :root:has(> head > meta[name="color-scheme"][content="light"]) {
+                color-scheme: light;
+                --loader-bg: var(--loader-bg-light);
+                --loader-accent: var(--loader-accent-light);
+            }
+
+            @supports (color: light-dark(white, black)) {
+                :root {
+                    --loader-bg: light-dark(var(--loader-bg-light), var(--loader-bg-dark));
+                    --loader-accent: light-dark(var(--loader-accent-light), var(--loader-accent-dark));
+                }
+            }
+
             .loader-container {
                 display: flex;
                 align-items: center;
@@ -21,7 +66,7 @@
                 bottom: 0;
                 left: 0;
                 right: 0;
-                background-color: #fafafa;
+                background-color: var(--loader-bg);
             }
 
             /* CSS Spinner from https://projects.lukehaas.me/css-loaders/ */
@@ -33,7 +78,7 @@
             }
 
             .loader {
-                color: #283593;
+                color: var(--loader-accent);
                 font-size: 11px;
                 text-indent: -99999em;
                 margin: 55px auto;
@@ -55,7 +100,7 @@
             .loader:before {
                 width: 5.2em;
                 height: 10.2em;
-                background: #fafafa;
+                background: var(--loader-bg);
                 border-radius: 10.2em 0 0 10.2em;
                 top: -0.1em;
                 left: -0.1em;
@@ -68,7 +113,7 @@
             .loader:after {
                 width: 5.2em;
                 height: 10.2em;
-                background: #fafafa;
+                background: var(--loader-bg);
                 border-radius: 0 10.2em 10.2em 0;
                 top: -0.1em;
                 left: 5.1em;

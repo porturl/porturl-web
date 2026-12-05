@@ -73,17 +73,19 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
         selected={item.selected}
         onClick={onNavigate}
         sx={{
-          minHeight: 44,
+          minHeight: 42,
           justifyContent: open ? "initial" : "center",
-          px: open ? 2 : 1.5,
+          px: open ? 1.5 : 1,
+          mx: 1,
+          my: 0.25,
         }}
       >
         <ListItemIcon
           sx={{
             minWidth: 0,
-            mr: open ? 2 : "auto",
+            mr: open ? 1.75 : "auto",
             justifyContent: "center",
-            color: item.selected ? "primary.main" : "inherit",
+            color: item.selected ? "primary.main" : "text.secondary",
           }}
         >
           {item.icon}
@@ -93,7 +95,7 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
             primary={item.label}
             primaryTypographyProps={{
               noWrap: true,
-              fontWeight: item.selected ? 600 : 400,
+              fontWeight: item.selected ? 600 : 500,
               fontSize: "0.875rem",
             }}
           />

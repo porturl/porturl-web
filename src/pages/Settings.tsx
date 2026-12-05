@@ -1,39 +1,81 @@
 import { useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Alert,
   Box,
+  Button,
+  ButtonBase,
   Card,
   CardContent,
-  Button,
-  Typography,
   Divider,
-  Alert,
-  Select,
-  MenuItem,
   FormControl,
+  FormControlLabel,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  Select,
+  Switch,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
   type SelectChangeEvent,
 } from "@mui/material";
+import CheckIcon from "@mui/icons-material/Check";
+import ContrastIcon from "@mui/icons-material/Contrast";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
-import WarningIcon from "@mui/icons-material/Warning";
 import LanguageIcon from "@mui/icons-material/Language";
+import LightModeIcon from "@mui/icons-material/LightMode";
+import PaletteIcon from "@mui/icons-material/Palette";
+import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
+import WarningIcon from "@mui/icons-material/Warning";
 import { useHeader } from "../components/HeaderContext";
 import { useNotify } from "../components/NotificationContext";
 import { useApi } from "../api/ApiContext";
 import type { ExportData } from "../api/client";
 import {
-  getLanguageSetting,
-  setLanguageSetting as persistLanguageSetting,
   availableLocales,
   getBrowserLocale,
+  getLanguageSetting,
+  setLanguageSetting as persistLanguageSetting,
 } from "../i18n";
+import {
+  normalizeHexColor,
+  PALETTE_ORDER,
+  PREDEFINED_PALETTES,
+  QUICK_CUSTOM_SWATCHES,
+  useAppTheme,
+  type ColorSource,
+  type PaletteId,
+  type ThemeMode,
+} from "../theme";
 
 const Settings = () => {
   const { adminApi } = useApi();
   const notify = useNotify();
   const { t } = useTranslation();
+  const {
+    themeMode,
+    resolvedMode,
+    systemMode,
+    colorSource,
+    predefinedPalette,
+    customColor,
+    translucentAppBackground,
+    setThemeMode,
+    setColorSource,
+    setPredefinedPalette,
+    setCustomColor,
+    setTranslucentAppBackground,
+  } = useAppTheme();
+
   const [loading, setLoading] = useState(false);
   const [languageSetting, setLanguageSetting] = useState(getLanguageSetting());
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
+
+  const hexInput = hexDraft ?? customColor;
 
   useHeader({
     title: t("pages.settings"),
@@ -45,6 +87,39 @@ const Settings = () => {
     const newSetting = event.target.value;
     setLanguageSetting(newSetting);
     persistLanguageSetting(newSetting);
+  };
+
+  const handleThemeModeChange = (
+    _event: React.MouseEvent<HTMLElement>,
+    next: ThemeMode | null,
+  ) => {
+    if (next) {
+      setThemeMode(next);
+    }
+  };
+
+  const handleHexInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value;
+    setHexDraft(raw);
+    const normalized = normalizeHexColor(raw);
+    if (normalized) {
+      setCustomColor(normalized);
+    }
+  };
+
+  const handleHexInputBlur = () => {
+    if (hexDraft !== null) {
+      const normalized = normalizeHexColor(hexDraft);
+      if (normalized) {
+        setCustomColor(normalized);
+      }
+      setHexDraft(null);
+    }
+  };
+
+  const handlePickCustomColor = (hex: string) => {
+    setHexDraft(null);
+    setCustomColor(hex);
   };
 
   const handleExport = async () => {
@@ -96,16 +171,316 @@ const Settings = () => {
     }
   };
 
+  const systemModeLabel =
+    systemMode === "dark" ? t("custom.theme_dark") : t("custom.theme_light");
+
   return (
-    <Box sx={{ p: 3 }}>
-      <Card sx={{ maxWidth: 600, mb: 4 }}>
+    <Box
+      sx={{
+        p: { xs: 2, md: 3 },
+        maxWidth: 1120,
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" },
+        gap: 3,
+        alignItems: "start",
+      }}
+    >
+      {/* Appearance (Theme Mode) */}
+      <Card variant="outlined">
         <CardContent>
           <Typography
             variant="h6"
             gutterBottom
             sx={{ display: "flex", alignItems: "center", gap: 1 }}
           >
-            <LanguageIcon /> {t("custom.language")}
+            <ContrastIcon fontSize="small" color="primary" />
+            {t("custom.appearance")}
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mb: 1.5 }}
+          >
+            {t("custom.theme_mode")}
+          </Typography>
+          <ToggleButtonGroup
+            value={themeMode}
+            exclusive
+            fullWidth
+            size="small"
+            onChange={handleThemeModeChange}
+            aria-label={t("custom.theme_mode")}
+          >
+            <ToggleButton value="system" sx={{ gap: 0.75, py: 1 }}>
+              <SettingsBrightnessIcon fontSize="small" />
+              <span>
+                {t("custom.system")} ({systemModeLabel})
+              </span>
+            </ToggleButton>
+            <ToggleButton value="light" sx={{ gap: 0.75, py: 1 }}>
+              <LightModeIcon fontSize="small" />
+              <span>{t("custom.theme_light")}</span>
+            </ToggleButton>
+            <ToggleButton value="dark" sx={{ gap: 0.75, py: 1 }}>
+              <DarkModeIcon fontSize="small" />
+              <span>{t("custom.theme_dark")}</span>
+            </ToggleButton>
+          </ToggleButtonGroup>
+
+          <Divider sx={{ my: 2 }} />
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+            }}
+          >
+            <Box>
+              <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                {t("custom.translucent_app_background")}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t("custom.translucent_app_background_hint")}
+              </Typography>
+            </Box>
+            <Switch
+              checked={translucentAppBackground}
+              onChange={(e) => setTranslucentAppBackground(e.target.checked)}
+              slotProps={{
+                input: {
+                  "aria-label": t("custom.translucent_app_background"),
+                },
+              }}
+            />
+          </Box>
+        </CardContent>
+      </Card>
+
+      {/* Color Theme (Predefined & Custom) */}
+      <Card variant="outlined">
+        <CardContent>
+          <Typography
+            variant="h6"
+            gutterBottom
+            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+          >
+            <PaletteIcon fontSize="small" color="primary" />
+            {t("custom.color_theme")}
+          </Typography>
+          <Divider sx={{ mb: 1.5 }} />
+
+          <RadioGroup
+            value={colorSource}
+            onChange={(e) => setColorSource(e.target.value as ColorSource)}
+          >
+            <FormControlLabel
+              value="predefined"
+              control={<Radio size="small" />}
+              label={t("custom.color_predefined")}
+            />
+            {colorSource === "predefined" && (
+              <Box
+                sx={{
+                  pl: 4,
+                  pt: 1,
+                  pb: 1.5,
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
+                  gap: 1.25,
+                }}
+              >
+                {PALETTE_ORDER.map((paletteId: PaletteId) => {
+                  const preview = PREDEFINED_PALETTES[paletteId][resolvedMode];
+                  const selected = predefinedPalette === paletteId;
+                  return (
+                    <ButtonBase
+                      key={paletteId}
+                      onClick={() => setPredefinedPalette(paletteId)}
+                      aria-pressed={selected}
+                      sx={(theme) => ({
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.25,
+                        p: 1.25,
+                        borderRadius: 2,
+                        textAlign: "left",
+                        border: "2px solid",
+                        borderColor: selected
+                          ? theme.palette.primary.main
+                          : theme.palette.surface.border,
+                        bgcolor: selected
+                          ? theme.palette.surface.primaryContainer
+                          : theme.palette.surface.category,
+                        color: selected
+                          ? theme.palette.surface.onPrimaryContainer
+                          : theme.palette.text.primary,
+                        transition: "border-color 0.15s ease, background-color 0.15s ease",
+                        "&:hover": {
+                          borderColor: theme.palette.primary.main,
+                        },
+                      })}
+                    >
+                      <Box
+                        sx={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: "50%",
+                          bgcolor: preview.primary,
+                          color: preview.onPrimary,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          border: "2px solid",
+                          borderColor: preview.card,
+                          boxShadow: `0 0 0 1px ${preview.border}`,
+                          forcedColorAdjust: "none",
+                        }}
+                      >
+                        {selected && <CheckIcon sx={{ fontSize: 16 }} />}
+                      </Box>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography
+                          variant="body2"
+                          noWrap
+                          sx={{ fontWeight: selected ? 600 : 500 }}
+                        >
+                          {t(`custom.palette_${paletteId}`)}
+                        </Typography>
+                        <Box sx={{ display: "flex", gap: 0.5, mt: 0.5 }}>
+                          {[preview.canvas, preview.category, preview.card].map(
+                            (swatch, idx) => (
+                              <Box
+                                key={idx}
+                                sx={{
+                                  width: 10,
+                                  height: 10,
+                                  borderRadius: "50%",
+                                  bgcolor: swatch,
+                                  border: `1px solid ${preview.borderStrong}`,
+                                  forcedColorAdjust: "none",
+                                }}
+                              />
+                            ),
+                          )}
+                        </Box>
+                      </Box>
+                    </ButtonBase>
+                  );
+                })}
+              </Box>
+            )}
+
+            <FormControlLabel
+              value="custom"
+              control={<Radio size="small" />}
+              label={t("custom.color_custom")}
+            />
+            {colorSource === "custom" && (
+              <Box sx={{ pl: 4, pt: 1, pb: 0.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                    flexWrap: "wrap",
+                    mb: 1.5,
+                  }}
+                >
+                  <Box
+                    component="label"
+                    sx={(theme) => ({
+                      position: "relative",
+                      width: 42,
+                      height: 42,
+                      borderRadius: "50%",
+                      bgcolor: customColor,
+                      border: `2px solid ${theme.palette.surface.borderStrong}`,
+                      cursor: "pointer",
+                      overflow: "hidden",
+                      flexShrink: 0,
+                      forcedColorAdjust: "none",
+                    })}
+                    aria-label={t("custom.custom_accent_color")}
+                  >
+                    <input
+                      type="color"
+                      value={customColor}
+                      onChange={(e) => handlePickCustomColor(e.target.value)}
+                      style={{
+                        opacity: 0,
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        cursor: "pointer",
+                      }}
+                    />
+                  </Box>
+                  <TextField
+                    size="small"
+                    label={t("custom.custom_accent_color")}
+                    value={hexInput}
+                    onChange={handleHexInputChange}
+                    onBlur={handleHexInputBlur}
+                    sx={{ width: 140 }}
+                    slotProps={{
+                      htmlInput: {
+                        maxLength: 7,
+                        spellCheck: false,
+                      },
+                    }}
+                  />
+                </Box>
+                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                  {QUICK_CUSTOM_SWATCHES.map((swatch) => {
+                    const isSelected = customColor === swatch;
+                    return (
+                      <ButtonBase
+                        key={swatch}
+                        onClick={() => handlePickCustomColor(swatch)}
+                        aria-label={swatch}
+                        aria-pressed={isSelected}
+                        sx={(theme) => ({
+                          width: 28,
+                          height: 28,
+                          borderRadius: "50%",
+                          bgcolor: swatch,
+                          color: "#FFFFFF",
+                          border: "2px solid",
+                          borderColor: isSelected
+                            ? theme.palette.text.primary
+                            : "transparent",
+                          boxShadow: isSelected
+                            ? `0 0 0 2px ${theme.palette.surface.card}`
+                            : `inset 0 0 0 1px rgba(0,0,0,0.15)`,
+                          forcedColorAdjust: "none",
+                        })}
+                      >
+                        {isSelected && <CheckIcon sx={{ fontSize: 15 }} />}
+                      </ButtonBase>
+                    );
+                  })}
+                </Box>
+              </Box>
+            )}
+          </RadioGroup>
+        </CardContent>
+      </Card>
+
+      {/* Language */}
+      <Card variant="outlined">
+        <CardContent>
+          <Typography
+            variant="h6"
+            gutterBottom
+            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+          >
+            <LanguageIcon fontSize="small" color="primary" />
+            {t("custom.language")}
           </Typography>
           <Divider sx={{ mb: 2 }} />
           <FormControl fullWidth size="small">
@@ -127,7 +502,8 @@ const Settings = () => {
         </CardContent>
       </Card>
 
-      <Card sx={{ maxWidth: 600, mb: 4 }}>
+      {/* Admin Operations */}
+      <Card variant="outlined">
         <CardContent>
           <Typography variant="h6" gutterBottom>
             {t("custom.admin_operations")}

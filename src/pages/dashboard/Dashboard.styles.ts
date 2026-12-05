@@ -17,52 +17,141 @@ export const dashboardGridSx = (viewMode: "list" | "grid"): SxProps<Theme> => ({
   alignItems: "start",
 });
 
-export const listAppCardSx: SxProps<Theme> = {
+export const getListAppCardSx = (translucent: boolean): SxProps<Theme> => (theme) => ({
   mb: 0.5,
   display: "flex",
   alignItems: "center",
-  transition: "border-color 0.2s ease, box-shadow 0.2s ease",
-  borderRadius: 1.5,
+  transition:
+    "border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease",
+  borderRadius: 2,
   cursor: "pointer",
   width: "100%",
   textDecoration: "none",
   color: "inherit",
-  "&:hover": {
-    borderColor: "primary.main",
-    boxShadow: "0 2px 8px 0 rgba(0,0,0,0.06)",
+  "& .app-menu-btn": {
+    opacity: 0,
+    transition: "opacity 0.15s ease",
   },
+  "&:hover .app-menu-btn, &:focus-within .app-menu-btn, & .app-menu-btn[data-open='true']":
+    {
+      opacity: 1,
+    },
+  "@media (hover: none)": {
+    "& .app-menu-btn": {
+      opacity: 1,
+    },
+  },
+  ...(translucent
+    ? {
+        bgcolor: "transparent",
+        borderColor: "transparent",
+        boxShadow: "none",
+        "&:hover": {
+          bgcolor: alpha(theme.palette.primary.main, 0.08),
+          borderColor: "transparent",
+        },
+      }
+    : {
+        bgcolor: theme.palette.surface.card,
+        borderColor: theme.palette.surface.border,
+        "&:hover": {
+          borderColor: theme.palette.primary.main,
+          boxShadow:
+            theme.palette.mode === "dark"
+              ? "0 4px 14px rgba(0, 0, 0, 0.35)"
+              : "0 2px 10px rgba(15, 23, 42, 0.08)",
+        },
+      }),
   "@media (prefers-reduced-motion: reduce)": {
     transition: "none",
+    "& .app-menu-btn": {
+      transition: "none",
+    },
   },
-};
+});
 
-export const listAppAvatarSx: SxProps<Theme> = {
-  width: 32,
-  height: 32,
+export const getListAppAvatarSx = (
+  translucent: boolean,
+  hasIcon: boolean,
+): SxProps<Theme> => (theme) => ({
+  width: 34,
+  height: 34,
   mr: 2,
-  bgcolor: "grey.100",
-  color: "text.primary",
   fontSize: "0.875rem",
-  border: "1px solid",
-  borderColor: "divider",
-};
+  borderRadius: 1.5,
+  color: theme.palette.text.primary,
+  ...(hasIcon
+    ? {
+        bgcolor: "transparent",
+        border: "none",
+        "& img": {
+          objectFit: "contain",
+        },
+      }
+    : translucent
+      ? {
+          bgcolor: alpha(theme.palette.primary.main, 0.14),
+          color: theme.palette.primary.main,
+          border: "none",
+        }
+      : {
+          bgcolor: theme.palette.surface.iconBg,
+          border: "1px solid",
+          borderColor: theme.palette.surface.border,
+        }),
+});
 
-export const gridAppCardSx: SxProps<Theme> = {
+export const getGridAppCardSx = (translucent: boolean): SxProps<Theme> => (theme) => ({
   height: "100%",
   display: "flex",
   flexDirection: "column",
-  transition: "border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease",
-  borderRadius: 2,
-  "&:hover": {
-    borderColor: "primary.main",
-    boxShadow: "0 4px 20px 0 rgba(0,0,0,0.06)",
-    transform: "translateY(-2px)",
+  transition:
+    "border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease",
+  borderRadius: 2.5,
+  "& .app-menu-btn": {
+    opacity: 0,
+    transition: "opacity 0.15s ease",
   },
+  "&:hover .app-menu-btn, &:focus-within .app-menu-btn, & .app-menu-btn[data-open='true']":
+    {
+      opacity: 1,
+    },
+  "@media (hover: none)": {
+    "& .app-menu-btn": {
+      opacity: 1,
+    },
+  },
+  ...(translucent
+    ? {
+        bgcolor: "transparent",
+        borderColor: "transparent",
+        boxShadow: "none",
+        "&:hover": {
+          bgcolor: alpha(theme.palette.primary.main, 0.08),
+          borderColor: "transparent",
+          transform: "translateY(-2px)",
+        },
+      }
+    : {
+        bgcolor: theme.palette.surface.card,
+        borderColor: theme.palette.surface.border,
+        "&:hover": {
+          borderColor: theme.palette.primary.main,
+          boxShadow:
+            theme.palette.mode === "dark"
+              ? "0 6px 20px rgba(0, 0, 0, 0.4)"
+              : "0 4px 18px rgba(15, 23, 42, 0.08)",
+          transform: "translateY(-2px)",
+        },
+      }),
   "@media (prefers-reduced-motion: reduce)": {
     transition: "none",
     "&:hover": { transform: "none" },
+    "& .app-menu-btn": {
+      transition: "none",
+    },
   },
-};
+});
 
 export const gridAppActionAreaSx: SxProps<Theme> = {
   p: 1.5,
@@ -74,64 +163,97 @@ export const gridAppActionAreaSx: SxProps<Theme> = {
   WebkitUserSelect: "none",
 };
 
-export const gridAppAvatarSx: SxProps<Theme> = {
-  width: 48,
-  height: 48,
+export const getGridAppAvatarSx = (
+  translucent: boolean,
+  hasIcon: boolean,
+): SxProps<Theme> => (theme) => ({
+  width: translucent ? 52 : 48,
+  height: translucent ? 52 : 48,
   mb: 1,
-  bgcolor: "grey.100",
-  color: "text.primary",
-  border: "1px solid",
-  borderColor: "divider",
-};
+  borderRadius: 2,
+  color: theme.palette.text.primary,
+  ...(hasIcon
+    ? {
+        bgcolor: "transparent",
+        border: "none",
+        "& img": {
+          objectFit: "contain",
+        },
+      }
+    : translucent
+      ? {
+          bgcolor: alpha(theme.palette.primary.main, 0.14),
+          color: theme.palette.primary.main,
+          border: "none",
+        }
+      : {
+          bgcolor: theme.palette.surface.iconBg,
+          border: "1px solid",
+          borderColor: theme.palette.surface.border,
+        }),
+});
 
 export const categoryContainerSx = (
   isDragging: boolean,
   isDropOver: boolean,
 ): SxProps<Theme> => (theme) => ({
-  p: 2,
   width: "100%",
   display: "flex",
   flexDirection: "column",
-  borderRadius: 2.5,
+  borderRadius: 3,
+  overflow: "hidden",
   transition:
     "border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease",
   ...(isDragging
     ? {
-        bgcolor: alpha(theme.palette.primary.main, 0.06),
+        bgcolor: alpha(theme.palette.primary.main, 0.08),
         border: "2px dashed",
         borderColor: "primary.main",
         boxShadow: "none",
       }
     : isDropOver
       ? {
-          bgcolor: alpha(theme.palette.primary.main, 0.08),
+          bgcolor: alpha(theme.palette.primary.main, 0.1),
           border: "2px solid",
           borderColor: "primary.main",
-          boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.18)}`,
+          boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.2)}`,
         }
       : {
-          bgcolor: "action.hover",
+          bgcolor: theme.palette.surface.category,
           border: "1px solid",
-          borderColor: "divider",
+          borderColor: theme.palette.surface.border,
         }),
   "@media (prefers-reduced-motion: reduce)": {
     transition: "none",
   },
 });
 
-export const dragHandleSx: SxProps<Theme> = {
-  mr: 1,
+export const categoryHeaderSx: SxProps<Theme> = (theme) => ({
+  display: "flex",
+  alignItems: "center",
+  gap: 0.5,
+  px: 2,
+  py: 1.25,
+  bgcolor: theme.palette.surface.primaryContainer,
+  color: theme.palette.surface.onPrimaryContainer,
+  borderBottom: "1px solid",
+  borderColor: alpha(theme.palette.surface.onPrimaryContainer, 0.12),
+});
+
+export const dragHandleSx: SxProps<Theme> = (theme) => ({
+  mr: 0.5,
   cursor: "grab",
   touchAction: "none",
   WebkitUserSelect: "none",
   userSelect: "none",
+  color: alpha(theme.palette.surface.onPrimaryContainer, 0.72),
   "&:active": {
     cursor: "grabbing",
   },
-};
+});
 
 export const appDropPlaceholderSx: SxProps<Theme> = (theme) => ({
-  borderRadius: 2,
+  borderRadius: 2.5,
   border: "2px dashed",
   borderColor: "primary.main",
   bgcolor: alpha(theme.palette.primary.main, 0.08),
@@ -140,9 +262,9 @@ export const appDropPlaceholderSx: SxProps<Theme> = (theme) => ({
 
 export const dragOverlayCategorySx: SxProps<Theme> = (theme) => ({
   cursor: "grabbing",
-  bgcolor: "background.paper",
-  p: 2,
-  borderRadius: 2.5,
+  bgcolor: theme.palette.surface.category,
+  borderRadius: 3,
+  overflow: "hidden",
   boxShadow: theme.shadows[16],
   border: "2px solid",
   borderColor: "primary.main",
@@ -157,7 +279,7 @@ export const dragOverlayCategorySx: SxProps<Theme> = (theme) => ({
 
 export const dragOverlayAppSx: SxProps<Theme> = (theme) => ({
   width: 240,
-  borderRadius: 2,
+  borderRadius: 2.5,
   boxShadow: theme.shadows[12],
   border: "2px solid",
   borderColor: "primary.main",
@@ -165,7 +287,7 @@ export const dragOverlayAppSx: SxProps<Theme> = (theme) => ({
   display: "flex",
   alignItems: "center",
   p: 1.5,
-  bgcolor: "background.paper",
+  bgcolor: theme.palette.surface.card,
   transform: "scale(1.03)",
   pointerEvents: "none",
   "@media (prefers-reduced-motion: reduce)": {

@@ -2,10 +2,10 @@ import { useState, type MouseEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
+  alpha,
   Box,
   Chip,
   CircularProgress,
-  Divider,
   Grid,
   IconButton,
   ListItemIcon,
@@ -34,7 +34,11 @@ import type {
   Application,
   CategoryApplicationSortModeEnum,
 } from "../../api/client";
-import { categoryContainerSx, dragHandleSx } from "./Dashboard.styles";
+import {
+  categoryContainerSx,
+  categoryHeaderSx,
+  dragHandleSx,
+} from "./Dashboard.styles";
 import { SortableApplication } from "./SortableApplication";
 import {
   toAppDragId,
@@ -151,7 +155,7 @@ export const SortableCategory = ({
             },
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", mb: 1, gap: 0.5 }}>
+          <Box sx={categoryHeaderSx}>
             {!isDragDisabled && (
               <Tooltip title={t("custom.drag_category", { name: category.name })}>
                 <IconButton
@@ -170,12 +174,12 @@ export const SortableCategory = ({
                 <Typography
                   variant="h6"
                   noWrap
-                  sx={{
+                  sx={(theme) => ({
                     fontWeight: 600,
-                    color: "text.primary",
+                    color: theme.palette.surface.onPrimaryContainer,
                     cursor: "default",
                     fontSize: "1.05rem",
-                  }}
+                  })}
                 >
                   {category.name}
                 </Typography>
@@ -183,16 +187,34 @@ export const SortableCategory = ({
                   <Chip
                     label={t("custom.personal_category")}
                     size="small"
-                    variant="outlined"
-                    sx={{ height: 20, fontSize: "0.68rem" }}
+                    sx={(theme) => ({
+                      height: 20,
+                      fontSize: "0.68rem",
+                      fontWeight: 600,
+                      bgcolor: alpha(
+                        theme.palette.surface.onPrimaryContainer,
+                        0.12,
+                      ),
+                      color: theme.palette.surface.onPrimaryContainer,
+                      border: "1px solid",
+                      borderColor: alpha(
+                        theme.palette.surface.onPrimaryContainer,
+                        0.22,
+                      ),
+                    })}
                   />
                 )}
               </Box>
               {category.description && (
                 <Typography
                   variant="caption"
-                  color="text.secondary"
-                  sx={{ display: "block" }}
+                  sx={(theme) => ({
+                    display: "block",
+                    color: alpha(
+                      theme.palette.surface.onPrimaryContainer,
+                      0.78,
+                    ),
+                  })}
                   noWrap
                 >
                   {category.description}
@@ -202,7 +224,11 @@ export const SortableCategory = ({
             <IconButton
               size="small"
               onClick={handleMenuOpen}
-              sx={{ ml: "auto", flexShrink: 0 }}
+              sx={(theme) => ({
+                ml: "auto",
+                flexShrink: 0,
+                color: theme.palette.surface.onPrimaryContainer,
+              })}
             >
               <MoreVertIcon fontSize="inherit" />
             </IconButton>
@@ -243,7 +269,7 @@ export const SortableCategory = ({
               )}
             </Menu>
           </Box>
-          <Divider sx={{ mb: 2 }} />
+          <Box sx={{ p: 2 }}>
           {category.isLoadingApps ? (
             <Box
               sx={{
@@ -303,6 +329,7 @@ export const SortableCategory = ({
               )}
             </SortableContext>
           )}
+          </Box>
         </Box>
       </Box>
     </Box>

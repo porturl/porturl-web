@@ -26,13 +26,14 @@ import { CSS } from "@dnd-kit/utilities";
 import { useNotify } from "../../components/NotificationContext";
 import { useApi } from "../../api/ApiContext";
 import type { Application } from "../../api/client";
+import { useAppTheme } from "../../theme";
 import {
   appDropPlaceholderSx,
+  getGridAppAvatarSx,
+  getGridAppCardSx,
+  getListAppAvatarSx,
+  getListAppCardSx,
   gridAppActionAreaSx,
-  gridAppAvatarSx,
-  gridAppCardSx,
-  listAppAvatarSx,
-  listAppCardSx,
 } from "./Dashboard.styles";
 import { toAppDragId } from "./types";
 
@@ -42,68 +43,82 @@ const ListViewItem = ({
   attributes,
   listeners,
   isDragging,
+  translucent,
+  isMenuOpen,
 }: {
   app: Application;
   handleMenuOpen: (e: MouseEvent<HTMLElement>) => void;
   attributes: DraggableAttributes;
   listeners: SyntheticListenerMap | undefined;
   isDragging: boolean;
-}) => (
-  <Card
-    variant="outlined"
-    {...attributes}
-    {...listeners}
-    component="a"
-    href={app.url}
-    target="_blank"
-    rel="noopener noreferrer"
-    draggable={false}
-    sx={isDragging ? [listAppCardSx, appDropPlaceholderSx] : listAppCardSx}
-  >
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        p: 1,
-        width: "100%",
-        opacity: isDragging ? 0.25 : 1,
-      }}
+  translucent: boolean;
+  isMenuOpen: boolean;
+}) => {
+  const cardSx = getListAppCardSx(translucent);
+  return (
+    <Card
+      variant="outlined"
+      {...attributes}
+      {...listeners}
+      component="a"
+      href={app.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      draggable={false}
+      sx={isDragging ? [cardSx, appDropPlaceholderSx] : cardSx}
     >
-      <Avatar src={app.iconUrl} alt={app.name} sx={listAppAvatarSx}>
-        {app.name?.[0]}
-      </Avatar>
       <Box
         sx={{
-          flexGrow: 1,
-          minWidth: 0,
           display: "flex",
           alignItems: "center",
-          gap: 2,
+          p: 1,
+          width: "100%",
+          opacity: isDragging ? 0.25 : 1,
         }}
       >
-        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-          {app.name}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          noWrap
-          sx={{ opacity: 0.7 }}
+        <Avatar
+          src={app.iconUrl}
+          alt={app.name}
+          variant="rounded"
+          sx={getListAppAvatarSx(translucent, Boolean(app.iconUrl))}
         >
-          {app.url ? new URL(app.url).hostname : ""}
-        </Typography>
+          {app.name?.[0]}
+        </Avatar>
+        <Box
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
+          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+            {app.name}
+          </Typography>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            noWrap
+            sx={{ opacity: 0.7 }}
+          >
+            {app.url ? new URL(app.url).hostname : ""}
+          </Typography>
+        </Box>
+        <Box
+          className="app-menu-btn"
+          data-open={isMenuOpen ? "true" : "false"}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.preventDefault()}
+        >
+          <IconButton size="small" onClick={handleMenuOpen}>
+            <MoreVertIcon fontSize="small" />
+          </IconButton>
+        </Box>
       </Box>
-      <Box
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => e.preventDefault()}
-      >
-        <IconButton size="small" onClick={handleMenuOpen}>
-          <MoreVertIcon fontSize="small" />
-        </IconButton>
-      </Box>
-    </Box>
-  </Card>
-);
+    </Card>
+  );
+};
 
 export const SortableApplication = ({
   app,
@@ -126,6 +141,7 @@ export const SortableApplication = ({
   const notify = useNotify();
   const { t } = useTranslation();
   const { applicationApi } = useApi();
+  const { translucentAppBackground } = useAppTheme();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const deleteMutation = useMutation({
@@ -206,6 +222,8 @@ export const SortableApplication = ({
   };
 
   const dragListeners = isDragDisabled ? undefined : listeners;
+  const gridCardSx = getGridAppCardSx(translucentAppBackground);
+  const isMenuOpen = Boolean(anchorEl);
 
   return (
     <Grid
@@ -222,7 +240,7 @@ export const SortableApplication = ({
       {viewMode === "grid" ? (
         <Card
           variant="outlined"
-          sx={isDragging ? [gridAppCardSx, appDropPlaceholderSx] : gridAppCardSx}
+          sx={isDragging ? [gridCardSx, appDropPlaceholderSx] : gridCardSx}
         >
           <Box sx={{ position: "relative", opacity: isDragging ? 0.2 : 1 }}>
             <CardActionArea
@@ -235,7 +253,15 @@ export const SortableApplication = ({
               draggable={false}
               sx={gridAppActionAreaSx}
             >
-              <Avatar src={app.iconUrl} alt={app.name} sx={gridAppAvatarSx}>
+              <Avatar
+                src={app.iconUrl}
+                alt={app.name}
+                variant="rounded"
+                sx={getGridAppAvatarSx(
+                  translucentAppBackground,
+                  Boolean(app.iconUrl),
+                )}
+              >
                 {app.name?.[0]}
               </Avatar>
               <Typography
@@ -248,6 +274,8 @@ export const SortableApplication = ({
             </CardActionArea>
             <IconButton
               size="small"
+              className="app-menu-btn"
+              data-open={isMenuOpen ? "true" : "false"}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={handleMenuOpen}
               sx={{ position: "absolute", top: 4, right: 4 }}
@@ -263,6 +291,8 @@ export const SortableApplication = ({
           attributes={attributes}
           listeners={dragListeners}
           isDragging={isDragging}
+          translucent={translucentAppBackground}
+          isMenuOpen={isMenuOpen}
         />
       )}
       <Menu

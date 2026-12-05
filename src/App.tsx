@@ -7,8 +7,8 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { CssBaseline, ThemeProvider } from "@mui/material";
-import { theme } from "./theme";
+import { Box, CircularProgress, Typography } from "@mui/material";
+import { AppThemeProvider } from "./theme";
 import { Layout } from "./components/Layout";
 import { NotificationProvider } from "./components/NotificationContext";
 import { ApiProvider } from "./api/ApiContext";
@@ -20,7 +20,7 @@ import { UserCreate, UserEdit, UserList } from "./pages/users";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 
-export const App = () => {
+const AppContent = () => {
   const auth = useAuth();
 
   useEffect(() => {
@@ -76,67 +76,99 @@ export const App = () => {
   }, [auth]);
 
   if (auth.isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+          gap: 2,
+        }}
+      >
+        <CircularProgress size={28} />
+        <Typography variant="body1" color="text.secondary">
+          Loading...
+        </Typography>
+      </Box>
+    );
   }
 
   if (auth.error) {
-    return <div>Oops... {auth.error.message}</div>;
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+          p: 3,
+        }}
+      >
+        <Typography color="error">Oops... {auth.error.message}</Typography>
+      </Box>
+    );
   }
 
   if (!auth.isAuthenticated) {
     return (
-      <div
-        style={{
+      <Box
+        sx={{
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
           height: "100vh",
           flexDirection: "column",
+          gap: 2,
         }}
       >
-        <h1>Redirecting to login...</h1>
-      </div>
+        <CircularProgress size={28} />
+        <Typography variant="h6">Redirecting to login...</Typography>
+      </Box>
     );
   }
 
   const apiUrl = window.env?.apiUrl || "http://localhost:8080/api";
 
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <NotificationProvider>
-        <ApiProvider apiUrl={apiUrl} accessToken={auth.user?.access_token}>
-          <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
-              <Routes>
-                <Route element={<Layout />}>
-                  <Route path="/" element={<Dashboard />}>
-                    <Route
-                      path="applications/create"
-                      element={<ApplicationCreate />}
-                    />
-                    <Route
-                      path="applications/:id"
-                      element={<ApplicationEdit />}
-                    />
-                    <Route
-                      path="categories/create"
-                      element={<CategoryCreate />}
-                    />
-                    <Route path="categories/:id" element={<CategoryEdit />} />
-                  </Route>
-                  <Route path="/users" element={<UserList />} />
-                  <Route path="/users/create" element={<UserCreate />} />
-                  <Route path="/users/:id" element={<UserEdit />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/settings" element={<Settings />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+    <NotificationProvider>
+      <ApiProvider apiUrl={apiUrl} accessToken={auth.user?.access_token}>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route path="/" element={<Dashboard />}>
+                  <Route
+                    path="applications/create"
+                    element={<ApplicationCreate />}
+                  />
+                  <Route
+                    path="applications/:id"
+                    element={<ApplicationEdit />}
+                  />
+                  <Route
+                    path="categories/create"
+                    element={<CategoryCreate />}
+                  />
+                  <Route path="categories/:id" element={<CategoryEdit />} />
                 </Route>
-              </Routes>
-            </BrowserRouter>
-          </QueryClientProvider>
-        </ApiProvider>
-      </NotificationProvider>
-    </ThemeProvider>
+                <Route path="/users" element={<UserList />} />
+                <Route path="/users/create" element={<UserCreate />} />
+                <Route path="/users/:id" element={<UserEdit />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ApiProvider>
+    </NotificationProvider>
   );
 };
+
+export const App = () => (
+  <AppThemeProvider>
+    <AppContent />
+  </AppThemeProvider>
+);

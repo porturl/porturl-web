@@ -104,7 +104,9 @@ const LayoutContent = () => {
                   input: {
                     startAdornment: (
                       <InputAdornment position="start" sx={{ mt: 0 }}>
-                        <SearchIcon sx={{ color: "white", fontSize: 18 }} />
+                        <SearchIcon
+                          sx={{ color: "text.secondary", fontSize: 18 }}
+                        />
                       </InputAdornment>
                     ),
                     endAdornment: (
@@ -120,7 +122,7 @@ const LayoutContent = () => {
                             size="small"
                             onClick={() => setSearchQuery("")}
                             sx={{
-                              color: "white",
+                              color: "text.secondary",
                               p: 0.25,
                               visibility: searchQuery ? "visible" : "hidden",
                               pointerEvents: searchQuery ? "auto" : "none",
@@ -133,7 +135,7 @@ const LayoutContent = () => {
                               <IconButton
                                 size="small"
                                 onClick={onRefresh}
-                                sx={{ color: "white", p: 0.25 }}
+                                sx={{ color: "text.secondary", p: 0.25 }}
                               >
                                 <RefreshIcon sx={{ fontSize: 16 }} />
                               </IconButton>
@@ -150,7 +152,7 @@ const LayoutContent = () => {
                               <IconButton
                                 size="small"
                                 onClick={onToggleViewMode}
-                                sx={{ color: "white", p: 0.25 }}
+                                sx={{ color: "text.secondary", p: 0.25 }}
                               >
                                 {viewMode === "list" ? (
                                   <GridViewIcon sx={{ fontSize: 16 }} />

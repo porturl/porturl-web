@@ -30,59 +30,65 @@ export const appBarActionsSx: SxProps<Theme> = {
   minWidth: 0,
 };
 
-export const searchFieldSx: SxProps<Theme> = {
-  backgroundColor: "rgba(255, 255, 255, 0.15)",
-  borderRadius: 1,
+export const searchFieldSx: SxProps<Theme> = (theme) => ({
+  backgroundColor: theme.palette.surface.elevated,
+  borderRadius: 999,
   width: { xs: "100%", sm: 300, md: 400 },
   flexShrink: 0,
   "& .MuiInputBase-root": {
-    color: "white",
-    height: 32,
+    color: theme.palette.text.primary,
+    height: 34,
     fontSize: "0.875rem",
-    paddingLeft: "8px",
+    paddingLeft: "10px",
+    borderRadius: 999,
   },
   "& .MuiOutlinedInput-notchedOutline": {
-    border: "none",
+    borderColor: "transparent",
+  },
+  "&:hover .MuiOutlinedInput-notchedOutline": {
+    borderColor: theme.palette.surface.borderStrong,
+  },
+  "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: theme.palette.primary.main,
+    borderWidth: 1,
   },
   "& .MuiInputBase-input": {
     padding: "0 8px",
     height: "100%",
     "&::placeholder": {
-      color: "rgba(255, 255, 255, 0.7)",
-      opacity: 1,
+      color: theme.palette.text.secondary,
+      opacity: 0.9,
     },
   },
-};
+});
 
-export const mobileDrawerSx: SxProps<Theme> = {
+export const mobileDrawerSx: SxProps<Theme> = (theme) => ({
   "& .MuiDrawer-paper": {
     width: DRAWER_WIDTH,
     boxSizing: "border-box",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: theme.palette.surface.category,
     pt: `${APP_BAR_HEIGHT}px`,
   },
-};
+});
 
-export const getDesktopDrawerSx = (drawerWidth: number): SxProps<Theme> => ({
+export const getDesktopDrawerSx = (drawerWidth: number): SxProps<Theme> => (theme) => ({
   width: drawerWidth,
   flexShrink: 0,
   whiteSpace: "nowrap",
-  transition: (theme) =>
-    theme.transitions.create("width", {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.enteringScreen,
+  }),
   "& .MuiDrawer-paper": {
     width: drawerWidth,
     boxSizing: "border-box",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: theme.palette.surface.category,
     overflowX: "hidden",
     pt: `${APP_BAR_HEIGHT}px`,
-    transition: (theme) =>
-      theme.transitions.create("width", {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.enteringScreen,
-      }),
+    transition: theme.transitions.create("width", {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.enteringScreen,
+    }),
   },
 });
 

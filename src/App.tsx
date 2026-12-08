@@ -17,7 +17,7 @@ import { ApiError } from "./api/client";
 import Dashboard from "./pages/dashboard";
 import { ApplicationCreate, ApplicationEdit } from "./pages/applications";
 import { CategoryCreate, CategoryEdit } from "./pages/Categories";
-import { UserCreate, UserEdit, UserList } from "./pages/users";
+import { UserDetail, UserList } from "./pages/users";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 
@@ -185,18 +185,10 @@ const AppContent = () => {
                   }
                 />
                 <Route
-                  path="/users/create"
-                  element={
-                    <AdminRoute>
-                      <UserCreate />
-                    </AdminRoute>
-                  }
-                />
-                <Route
                   path="/users/:id"
                   element={
                     <AdminRoute>
-                      <UserEdit />
+                      <UserDetail />
                     </AdminRoute>
                   }
                 />

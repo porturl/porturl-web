@@ -1,7 +1,4 @@
-export type SortField = "id" | "username" | "email" | "providerUserId";
-export type SortOrder = "asc" | "desc";
-
-export interface UserFormValues {
+export interface CreateUserFormValues {
   username: string;
   email: string;
 }

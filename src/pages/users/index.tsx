@@ -1,226 +1,289 @@
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useAuth } from "react-oidc-context";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
+  Divider,
   Fab,
-  TextField,
+  Typography,
   useMediaQuery,
   type Theme,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AddIcon from "@mui/icons-material/Add";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useHeader } from "../../components/HeaderContext";
-import { useNotify } from "../../components/NotificationContext";
-import { useApi } from "../../api/ApiContext";
+import { APP_BAR_HEIGHT } from "../../components/Layout.styles";
 import type { User } from "../../api/client";
-import { UserFormFields } from "./UserFormFields";
-import { UserMobileList } from "./UserMobileList";
-import { UserTable } from "./UserTable";
+import { CreateUserDialog } from "./CreateUserDialog";
+import { DeleteUserDialog } from "./DeleteUserDialog";
+import { UserDetailContent } from "./UserDetailContent";
+import { UserListItem } from "./UserListItem";
 import { useUsersList } from "./useUsersList";
-import type { UserFormValues } from "./types";
 
 export const UserList = () => {
-  const isSmall = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
+  const isExpanded = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.up("md"),
+  );
   const { t } = useTranslation();
   const navigate = useNavigate();
   const auth = useAuth();
+  const queryClient = useQueryClient();
+
+  const handleRefresh = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ["users"] });
+    void queryClient.invalidateQueries({
+      queryKey: ["applications", "withRoles"],
+    });
+  }, [queryClient]);
 
   const { searchQuery } = useHeader({
-    title: t("pages.users"),
+    title: t("custom.manage_users"),
     actions: null,
     showSearch: true,
+    onRefresh: handleRefresh,
   });
 
   const {
     users,
-    total,
+    currentUser,
     isLoading,
     error,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage,
-    orderBy,
-    order,
-    handleSort,
+    selectedUserId,
+    setSelectedUserId,
     userToDelete,
     setUserToDelete,
+    showCreateDialog,
+    setShowCreateDialog,
+    createMutation,
     deleteMutation,
   } = useUsersList(searchQuery);
 
   const currentUserSub = auth.user?.profile.sub;
-  const canDelete = (user: User) =>
-    user.id !== undefined &&
-    (!currentUserSub || user.providerUserId !== currentUserSub);
-
-  const handleRowsPerPageChange = (nextSize: number) => {
-    setRowsPerPage(nextSize);
-    setPage(0);
+  const isCurrentUser = (user: User): boolean => {
+    if (currentUser?.id !== undefined && user.id !== undefined) {
+      return user.id === currentUser.id;
+    }
+    if (currentUserSub && user.providerUserId) {
+      return user.providerUserId === currentUserSub;
+    }
+    return false;
   };
 
-  return (
-    <Box sx={{ p: 2, pb: 10, position: "relative", minHeight: "80vh" }}>
-      {isLoading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+  const selectedUser =
+    selectedUserId !== null
+      ? users.find((user) => user.id === selectedUserId)
+      : undefined;
+
+  const renderUserList = () => {
+    if (isLoading) {
+      return (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            py: 6,
+          }}
+        >
           <CircularProgress />
         </Box>
-      ) : error ? (
+      );
+    }
+
+    if (error) {
+      return (
         <Alert severity="error">
           {error instanceof Error ? error.message : String(error)}
         </Alert>
-      ) : isSmall ? (
-        <UserMobileList
-          users={users}
-          total={total}
-          page={page}
-          rowsPerPage={rowsPerPage}
-          onPageChange={setPage}
-          onRowsPerPageChange={handleRowsPerPageChange}
-          onRowClick={(id) => navigate(`/users/${id}`)}
-          canDelete={canDelete}
-          onDeleteClick={setUserToDelete}
-        />
+      );
+    }
+
+    if (users.length === 0) {
+      return (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            py: 6,
+          }}
+        >
+          <Typography variant="body1" color="text.secondary">
+            {t("custom.no_users_found")}
+          </Typography>
+        </Box>
+      );
+    }
+
+    return (
+      <Box
+        component="ul"
+        role="list"
+        sx={{
+          listStyle: "none",
+          m: 0,
+          p: 0,
+          display: "flex",
+          flexDirection: "column",
+          gap: 1,
+        }}
+      >
+        {users.map((user) => {
+          const isCurrent = isCurrentUser(user);
+          const isSelected = isExpanded && user.id === selectedUserId;
+
+          return (
+            <Box component="li" key={user.id ?? user.username}>
+              <UserListItem
+                user={user}
+                isCurrent={isCurrent}
+                isSelected={isSelected}
+                onSelect={() => {
+                  if (user.id === undefined) return;
+                  if (isExpanded) {
+                    setSelectedUserId(user.id);
+                  } else {
+                    navigate(`/users/${user.id}`);
+                  }
+                }}
+                onDelete={() => setUserToDelete(user)}
+              />
+            </Box>
+          );
+        })}
+      </Box>
+    );
+  };
+
+  return (
+    <Box
+      sx={
+        isExpanded
+          ? {
+              display: "flex",
+              height: `calc(100dvh - ${APP_BAR_HEIGHT}px)`,
+              overflow: "hidden",
+              position: "relative",
+            }
+          : {
+              p: 2,
+              pb: 10,
+              minHeight: `calc(100dvh - ${APP_BAR_HEIGHT}px)`,
+              position: "relative",
+            }
+      }
+    >
+      {isExpanded ? (
+        <>
+          <Box
+            sx={{
+              flex: "0 0 40%",
+              minWidth: 280,
+              maxWidth: 460,
+              height: "100%",
+              overflowY: "auto",
+              p: 2,
+              pb: 10,
+            }}
+          >
+            {renderUserList()}
+          </Box>
+
+          <Divider orientation="vertical" flexItem />
+
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              height: "100%",
+              overflowY: "auto",
+              p: 3,
+              pb: 10,
+            }}
+          >
+            {selectedUserId !== null ? (
+              <Box sx={{ maxWidth: 840, mx: "auto" }}>
+                <UserDetailContent
+                  key={selectedUserId}
+                  userId={selectedUserId}
+                  initialUser={selectedUser}
+                />
+              </Box>
+            ) : (
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: "100%",
+                }}
+              >
+                <Typography variant="body1" color="text.secondary">
+                  {t("custom.select_user_hint")}
+                </Typography>
+              </Box>
+            )}
+          </Box>
+        </>
       ) : (
-        <UserTable
-          users={users}
-          total={total}
-          page={page}
-          rowsPerPage={rowsPerPage}
-          orderBy={orderBy}
-          order={order}
-          onSort={handleSort}
-          onPageChange={setPage}
-          onRowsPerPageChange={handleRowsPerPageChange}
-          onRowClick={(id) => navigate(`/users/${id}`)}
-          canDelete={canDelete}
-          onDeleteClick={setUserToDelete}
-        />
+        renderUserList()
       )}
 
       <Fab
         color="primary"
         aria-label={t("custom.create_user")}
-        onClick={() => navigate("/users/create")}
+        onClick={() => setShowCreateDialog(true)}
         sx={{
           position: "fixed",
-          bottom: 16,
-          right: 16,
+          bottom: 24,
+          right: 24,
         }}
       >
         <AddIcon />
       </Fab>
 
-      <Dialog
-        open={Boolean(userToDelete)}
+      <CreateUserDialog
+        open={showCreateDialog}
+        isPending={createMutation.isPending}
+        onClose={() => setShowCreateDialog(false)}
+        onCreate={(values) => createMutation.mutate(values)}
+      />
+
+      <DeleteUserDialog
+        user={userToDelete}
+        isPending={deleteMutation.isPending}
         onClose={() => setUserToDelete(null)}
-      >
-        <DialogTitle>{t("action.delete")}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t("custom.delete_user_confirm")}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setUserToDelete(null)}>
-            {t("custom.cancel")}
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            disabled={deleteMutation.isPending}
-            onClick={() => {
-              if (userToDelete?.id !== undefined) {
-                deleteMutation.mutate(userToDelete.id);
-              }
-            }}
-          >
-            {t("action.delete")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        onConfirm={(user) => {
+          if (user.id !== undefined) {
+            deleteMutation.mutate(user.id);
+          }
+        }}
+      />
     </Box>
   );
 };
 
-export const UserEdit = () => {
+export const UserDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { userApi } = useApi();
-  const notify = useNotify();
-  const queryClient = useQueryClient();
+
+  useHeader({
+    title: t("custom.user_permissions"),
+    actions: null,
+    showSearch: false,
+  });
 
   const userId = Number(id);
-
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ["users", userId],
-    queryFn: () => userApi.getUserById({ id: userId }),
-    enabled: Number.isFinite(userId),
-  });
-
-  useHeader({
-    title: user?.username
-      ? `${t("resources.users.name", { count: 1 })} "${user.username}"`
-      : t("resources.users.name", { count: 1 }),
-    showSearch: false,
-  });
-
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = useForm<UserFormValues>({
-    defaultValues: { username: "", email: "" },
-  });
-
-  useEffect(() => {
-    if (user) {
-      reset({
-        username: user.username ?? "",
-        email: user.email ?? "",
-      });
-    }
-  }, [user, reset]);
-
-  const mutation = useMutation({
-    mutationFn: (values: UserFormValues) =>
-      userApi.updateUser({
-        id: userId,
-        user: {
-          id: userId,
-          username: values.username,
-          email: values.email || null,
-          providerUserId: user?.providerUserId ?? null,
-          image: user?.image ?? null,
-        },
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["users"] });
-      notify(t("notification.updated"), { type: "success" });
-      navigate("/users");
-    },
-    onError: (err: Error) => {
-      notify(`Error: ${err.message}`, { type: "error" });
-    },
-  });
+  const isValidId = Number.isInteger(userId) && userId >= 0;
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, maxWidth: 840, mx: "auto" }}>
       <Box sx={{ mb: 2 }}>
         <Button
           startIcon={<ArrowBackIcon />}
@@ -230,123 +293,11 @@ export const UserEdit = () => {
         </Button>
       </Box>
 
-      <Card sx={{ maxWidth: 600 }}>
-        <CardContent>
-          {isLoading ? (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : error ? (
-            <Alert severity="error">
-              {error instanceof Error ? error.message : String(error)}
-            </Alert>
-          ) : (
-            <form onSubmit={handleSubmit((values) => mutation.mutate(values))}>
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <TextField
-                  label={t("resources.users.fields.id")}
-                  value={user?.id ?? ""}
-                  disabled
-                  fullWidth
-                />
-                <UserFormFields control={control} />
-                <TextField
-                  label={t("resources.users.fields.providerUserId")}
-                  value={user?.providerUserId ?? ""}
-                  disabled
-                  fullWidth
-                />
-                <Box sx={{ display: "flex", gap: 1, pt: 1 }}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    disabled={isSubmitting || mutation.isPending}
-                  >
-                    {t("action.save")}
-                  </Button>
-                  <Button onClick={() => navigate("/users")}>
-                    {t("custom.cancel")}
-                  </Button>
-                </Box>
-              </Box>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </Box>
-  );
-};
-
-export const UserCreate = () => {
-  const navigate = useNavigate();
-  const { t } = useTranslation();
-  const { userApi } = useApi();
-  const notify = useNotify();
-  const queryClient = useQueryClient();
-
-  useHeader({
-    title: t("custom.create_user"),
-    showSearch: false,
-  });
-
-  const {
-    control,
-    handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<UserFormValues>({
-    defaultValues: { username: "", email: "" },
-  });
-
-  const mutation = useMutation({
-    mutationFn: (values: UserFormValues) =>
-      userApi.createUser({
-        user: {
-          username: values.username,
-          email: values.email || null,
-        },
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["users"] });
-      notify(t("notification.created"), { type: "success" });
-      navigate("/users");
-    },
-    onError: (err: Error) => {
-      notify(`Error: ${err.message}`, { type: "error" });
-    },
-  });
-
-  return (
-    <Box sx={{ p: 3 }}>
-      <Box sx={{ mb: 2 }}>
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate("/users")}
-        >
-          {t("custom.back")}
-        </Button>
-      </Box>
-
-      <Card sx={{ maxWidth: 600 }}>
-        <CardContent>
-          <form onSubmit={handleSubmit((values) => mutation.mutate(values))}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <UserFormFields control={control} />
-              <Box sx={{ display: "flex", gap: 1, pt: 1 }}>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={isSubmitting || mutation.isPending}
-                >
-                  {t("action.save")}
-                </Button>
-                <Button onClick={() => navigate("/users")}>
-                  {t("custom.cancel")}
-                </Button>
-              </Box>
-            </Box>
-          </form>
-        </CardContent>
-      </Card>
+      {isValidId ? (
+        <UserDetailContent key={userId} userId={userId} />
+      ) : (
+        <Alert severity="error">{t("custom.invalid_user_id")}</Alert>
+      )}
     </Box>
   );
 };

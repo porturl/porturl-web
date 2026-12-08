@@ -179,11 +179,22 @@ jobs:
       - name: Create source code zip
         run: zip -r porturl-web-src.zip . -x ".git/*" "node_modules/*" "dist/*" "coverage/*"
 
-      - name: Remove old snapshot prerelease
+      - name: Generate snapshot tag
+        id: snapshot_meta
         run: |
-          if gh release view snapshot --repo $GITHUB_REPOSITORY >/dev/null 2>&1; then
-            gh release delete snapshot --cleanup-tag --yes --repo $GITHUB_REPOSITORY
-          fi
+          TAG="snapshot-$(date -u +%Y%m%d-%H%M%S)"
+          NAME="Development Build (Snapshot $(date -u '+%Y-%m-%d %H:%M UTC'))"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "name=$NAME" >> $GITHUB_OUTPUT
+
+      - name: Remove old snapshot prereleases
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease and (.tagName == "snapshot" or (.tagName | startswith("snapshot-")))) | .tagName' | while read -r old_tag; do
+            if [ -n "$old_tag" ]; then
+              echo "Deleting existing snapshot release: $old_tag"
+              gh release delete "$old_tag" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+            fi
+          done
         env:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           GITHUB_REPOSITORY: "${{ github.repository }}"
@@ -192,9 +203,11 @@ jobs:
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
         with:
           token: "${{ secrets.GITHUB_TOKEN }}"
-          tag: "snapshot"
+          tag: "${{ steps.snapshot_meta.outputs.tag }}"
           prerelease: true
-          name: "Development Build (Snapshot)"
+          immutableCreate: true
+          makeLatest: false
+          name: "${{ steps.snapshot_meta.outputs.name }}"
           body: |
             ## 🚧 Development Build from main branch
 
@@ -215,4 +228,3 @@ jobs:
             docker pull friesoft/porturl-web:main-${{ github.sha }}
             ```
           artifacts: "${{ needs.build_artifact.outputs.artifact-name }},porturl-web-src.zip"
-          allowUpdates: true

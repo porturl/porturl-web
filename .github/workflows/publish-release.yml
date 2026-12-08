@@ -97,16 +97,33 @@ jobs:
             org.opencontainers.image.revision=${{ github.event.inputs.sha }}
             org.opencontainers.image.created=${{ steps.build_info.outputs.timestamp }}
 
-      - name: Create/Update GitHub Release
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
-        with:
-          tag: ${{ github.event.inputs.tag }}
-          name: "🚀 Release ${{ github.event.inputs.tag }}"
-          body: |
-            **Built:** `${{ steps.build_info.outputs.timestamp }}`
+      - name: Update Draft Release and Upload Artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+          VERSION: ${{ steps.build_info.outputs.version }}
+          TIMESTAMP: ${{ steps.build_info.outputs.timestamp }}
+          ARTIFACT_NAME: ${{ steps.build_info.outputs.artifact-name }}
+        run: |
+          EXISTING_BODY=$(gh release view "$TAG" --repo ${{ github.repository }} --json body --template '{{.body}}')
 
-            ## 🐳 Docker Image
-            `docker pull friesoft/porturl-web:${{ steps.build_info.outputs.version }}`
-          artifacts: "${{ steps.build_info.outputs.artifact-name }}"
-          token: ${{ secrets.GITHUB_TOKEN }}
-          allowUpdates: true
+          NEW_BODY=$(cat <<EOF
+          $EXISTING_BODY
+
+          ---
+          **Built:** \`$TIMESTAMP\`
+
+          ## 🐳 Docker Image
+          \`docker pull friesoft/porturl-web:$VERSION\`
+          EOF
+          )
+
+          gh release edit "$TAG" --repo ${{ github.repository }} --title "🚀 Release $TAG" --notes "$NEW_BODY"
+          gh release upload "$TAG" "$ARTIFACT_NAME" --repo ${{ github.repository }} --clobber
+
+      - name: Publish Release (Undraft)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          gh release edit "$TAG" --draft=false --repo ${{ github.repository }}

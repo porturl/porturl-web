@@ -2,6 +2,7 @@ on:
   push:
     branches:
       - main
+      - production
 
 permissions:
   contents: write
@@ -15,19 +16,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
 
       - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5
         id: release
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.RELEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          target-branch: ${{ github.ref_name }}
+
+      - name: Enable Auto-Merge for Release PR (Production Branch)
+        if: ${{ !steps.release.outputs.release_created && github.ref_name == 'production' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          PR_NUMBER=$(gh pr list --state open --repo ${{ github.repository }} --base production --search "head:release-please" --json number --jq '.[0].number')
+          if [ -n "$PR_NUMBER" ] && [ "$PR_NUMBER" != "null" ]; then
+            gh pr merge "$PR_NUMBER" --auto --squash --repo ${{ github.repository }} || gh pr merge "$PR_NUMBER" --squash --repo ${{ github.repository }}
+            echo "Enabled auto-merge for Release PR #$PR_NUMBER on production"
+          fi
 
       - name: Create Tag and Trigger Publish
         if: ${{ steps.release.outputs.release_created }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TAG_NAME: ${{ steps.release.outputs.tag_name }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           # Manually create the tag so release-please and publish-release see it
           git config user.name github-actions[bot]
@@ -37,6 +53,20 @@ jobs:
 
           # Trigger publish workflow
           gh workflow run publish-release.yml --repo ${{ github.repository }} -f tag=$TAG_NAME -f sha=${{ github.sha }}
+
+          # Update rolling 'production' branch if we released from main
+          # Bootstrap the manifest to start patch versioning (e.g. 0.2.1)
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "Bootstrapping production branch for version $VERSION"
+            git checkout -b production-bootstrap
+            echo "{\".\": \"$VERSION\"}" > .release-please-manifest.json
+
+            git add .release-please-manifest.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(production): bootstrap patch versioning for $VERSION"
+            fi
+            git push origin HEAD:production --force
+          fi
 
           # Cleanup: Close any "Giant PRs" that release-please might have created
           gh pr list --repo ${{ github.repository }} --label "autorelease: pending" --state open --json number --jq '.[].number' | xargs -r -I {} gh pr close {} --repo ${{ github.repository }} --delete-branch

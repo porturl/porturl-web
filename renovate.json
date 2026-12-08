@@ -5,6 +5,10 @@
     "helpers:pinGitHubActionDigests",
     "docker:pinDigests"
   ],
+  "baseBranchPatterns": [
+    "main",
+    "production"
+  ],
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
   "automerge": true,
@@ -18,12 +22,59 @@
   },
   "packageRules": [
     {
-      "description": "Use fix commits for Dockerfile updates so they trigger releases",
+      "description": "Development updates on main",
+      "matchBaseBranches": [
+        "main"
+      ],
+      "addLabels": [
+        "main"
+      ]
+    },
+    {
+      "description": "Use fix commits for Dockerfile updates on main so they trigger releases",
+      "matchBaseBranches": [
+        "main"
+      ],
       "matchManagers": [
         "dockerfile"
       ],
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Bugfix & security updates on production",
+      "matchBaseBranches": [
+        "production"
+      ],
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "prod",
+      "addLabels": [
+        "production"
+      ]
+    },
+    {
+      "description": "Disable GitHub Actions updates on production",
+      "matchBaseBranches": [
+        "production"
+      ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Only allow patch and digest npm updates on production",
+      "matchBaseBranches": [
+        "production"
+      ],
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
     },
     {
       "description": "Group React packages",

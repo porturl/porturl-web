@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
@@ -16,6 +17,14 @@
     "enabled": true
   },
   "packageRules": [
+    {
+      "description": "Use fix commits for Dockerfile updates so they trigger releases",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "deps"
+    },
     {
       "description": "Group React packages",
       "groupName": "react",

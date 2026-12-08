@@ -96,7 +96,9 @@ jobs:
       - name: Prepare build information
         id: build_info
         run: |
-          VERSION=$(node -p "require('./package.json').version")
+          BASE_VERSION=$(node -p "require('./package.json').version")
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          VERSION="${BASE_VERSION}-snapshot-${SHORT_SHA}"
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           ARTIFACT_NAME="porturl-web-v${VERSION}.zip"
           echo "version=$VERSION" >> $GITHUB_OUTPUT

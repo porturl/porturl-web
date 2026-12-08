@@ -103,17 +103,21 @@ const ListViewItem = ({
             minWidth: 0,
             display: "flex",
             alignItems: "center",
-            gap: 2,
+            gap: 1.5,
           }}
         >
-          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+          <Typography
+            variant="body2"
+            sx={{ fontWeight: 600, flexShrink: 1, minWidth: 0 }}
+            noWrap
+          >
             {app.name}
           </Typography>
           <Typography
             variant="caption"
             color="text.secondary"
             noWrap
-            sx={{ opacity: 0.7 }}
+            sx={{ opacity: 0.7, flexShrink: 2, minWidth: 0 }}
           >
             {getHostname(app.url)}
           </Typography>

@@ -3,19 +3,9 @@ import { alpha, type SxProps, type Theme } from "@mui/material";
 export const MASONRY_ROW_HEIGHT = 4;
 export const MASONRY_GAP = 24;
 
-export const dashboardGridSx = (viewMode: "list" | "grid"): SxProps<Theme> => ({
+export const dashboardGridSx = (_viewMode: "list" | "grid"): SxProps<Theme> => ({
   display: "grid",
-  gridTemplateColumns:
-    viewMode === "grid"
-      ? {
-          xs: "1fr",
-          md: "repeat(2, minmax(0, 1fr))",
-          xl: "repeat(3, minmax(0, 1fr))",
-        }
-      : {
-          xs: "1fr",
-          lg: "repeat(2, minmax(0, 1fr))",
-        },
+  gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
   gridAutoRows: `${MASONRY_ROW_HEIGHT}px`,
   gridAutoFlow: "dense",
   columnGap: `${MASONRY_GAP}px`,

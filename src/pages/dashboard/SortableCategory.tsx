@@ -334,7 +334,7 @@ export const SortableCategory = ({
               ) : (
                 <Grid
                   container
-                  spacing={viewMode === "grid" ? 2 : 1}
+                  spacing={viewMode === "grid" ? 1.5 : 1}
                   direction={viewMode === "grid" ? "row" : "column"}
                 >
                   {category.applications.map((app) => (

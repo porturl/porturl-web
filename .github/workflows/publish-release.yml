@@ -118,7 +118,7 @@ jobs:
           EOF
           )
 
-          gh release edit "$TAG" --repo ${{ github.repository }} --title "🚀 Release $TAG" --notes "$NEW_BODY"
+          gh release edit "$TAG" --repo ${{ github.repository }} --notes "$NEW_BODY"
           gh release upload "$TAG" "$ARTIFACT_NAME" --repo ${{ github.repository }} --clobber
 
       - name: Publish Release (Undraft)

@@ -7,7 +7,7 @@ import { useNotify } from "../../components/NotificationContext";
 import type { CreateUserFormValues } from "./types";
 
 export const useUsersList = (searchQuery: string) => {
-  const { userApi } = useApi();
+  const { userApi, imageApi } = useApi();
   const notify = useNotify();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -31,13 +31,31 @@ export const useUsersList = (searchQuery: string) => {
   });
 
   const createMutation = useMutation({
-    mutationFn: (values: CreateUserFormValues) =>
-      userApi.createUser({
+    mutationFn: async (values: CreateUserFormValues) => {
+      let imageFilename: string | null = null;
+      if (
+        values.image &&
+        typeof values.image === "object" &&
+        values.image.rawFile instanceof File
+      ) {
+        const uploaded = await imageApi.uploadImage({
+          file: values.image.rawFile,
+        });
+        imageFilename = uploaded.filename ?? null;
+      } else if (typeof values.image === "string" && values.image.trim()) {
+        imageFilename = values.image.trim();
+      }
+
+      return userApi.createUser({
         user: {
           username: values.username,
           email: values.email || null,
+          firstName: values.firstName || null,
+          lastName: values.lastName || null,
+          image: imageFilename,
         },
-      }),
+      });
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
       notify(t("notification.created"), { type: "success" });

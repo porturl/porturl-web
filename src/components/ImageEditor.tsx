@@ -1,5 +1,10 @@
-import { useState, useCallback, type ChangeEvent } from "react";
-import { useController, type Control, type FieldPath, type FieldValues } from "react-hook-form";
+import { useState, useCallback, useRef, type ChangeEvent } from "react";
+import {
+  useController,
+  type Control,
+  type FieldPath,
+  type FieldValues,
+} from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Box,
@@ -14,6 +19,7 @@ import {
   Slider,
 } from "@mui/material";
 import AddAPhotoIcon from "@mui/icons-material/AddAPhoto";
+import DeleteIcon from "@mui/icons-material/Delete";
 import Cropper, { type Area } from "react-easy-crop";
 
 export interface CroppedImageValue {
@@ -28,7 +34,10 @@ const getCroppedImg = async (
 ): Promise<Blob> => {
   const image = new Image();
   image.src = imageSrc;
-  await new Promise((resolve) => (image.onload = resolve));
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = reject;
+  });
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -65,33 +74,48 @@ interface ImageEditorProps<TFieldValues extends FieldValues> {
   name: FieldPath<TFieldValues>;
   control: Control<TFieldValues>;
   label?: string;
+  dialogTitle?: string;
+  filename?: string;
   existingIconUrl?: string;
   previewOverrideUrl?: string;
   isLoading?: boolean;
+  objectFit?: "contain" | "cover";
+  allowRemove?: boolean;
+  fallbackText?: string;
+  size?: number;
 }
 
 const ImageEditor = <TFieldValues extends FieldValues>({
   name,
   control,
   label,
+  dialogTitle,
+  filename = "icon.png",
   existingIconUrl,
   previewOverrideUrl,
   isLoading = false,
+  objectFit = "contain",
+  allowRemove = false,
+  fallbackText,
+  size = 112,
 }: ImageEditorProps<TFieldValues>) => {
   const { t } = useTranslation();
   const {
     field: { value, onChange },
   } = useController({ name, control });
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const croppedValue = value as CroppedImageValue | string | undefined;
-  const currentPreview =
-    typeof croppedValue === "object" && croppedValue?.src
+  const croppedValue = value as CroppedImageValue | string | null | undefined;
+  const isExplicitlyCleared = croppedValue === null || croppedValue === "";
+  const currentPreview = isExplicitlyCleared
+    ? undefined
+    : typeof croppedValue === "object" && croppedValue?.src
       ? croppedValue.src
       : previewOverrideUrl || existingIconUrl;
 
@@ -108,10 +132,13 @@ const ImageEditor = <TFieldValues extends FieldValues>({
       const reader = new FileReader();
       reader.addEventListener("load", () => {
         setImageSrc(reader.result as string);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
         setIsDialogOpen(true);
       });
       reader.readAsDataURL(file);
     }
+    e.target.value = "";
   };
 
   const handleSaveCrop = async () => {
@@ -121,14 +148,14 @@ const ImageEditor = <TFieldValues extends FieldValues>({
           imageSrc,
           croppedAreaPixels,
         );
-        const file = new File([croppedImageBlob], "icon.png", {
+        const file = new File([croppedImageBlob], filename, {
           type: "image/png",
         });
 
         const nextValue: CroppedImageValue = {
           rawFile: file,
           src: URL.createObjectURL(croppedImageBlob),
-          title: "icon.png",
+          title: filename,
         };
         onChange(nextValue);
         setIsDialogOpen(false);
@@ -153,32 +180,54 @@ const ImageEditor = <TFieldValues extends FieldValues>({
         </Typography>
       )}
       <Box sx={{ position: "relative" }}>
-        <Avatar
-          src={currentPreview}
-          sx={(theme) => ({
-            width: 112,
-            height: 112,
-            cursor: isLoading ? "wait" : "pointer",
-            border: "2px solid",
-            borderColor: "primary.main",
-            bgcolor: currentPreview
-              ? theme.palette.surface.category
-              : theme.palette.surface.elevated,
-            opacity: isLoading ? 0.5 : 1,
-            "& img": {
-              objectFit: "contain",
-              padding: "10px",
-            },
-            "&:hover": { opacity: 0.8 },
-          })}
+        <Box
+          component="button"
+          type="button"
+          disabled={isLoading}
+          aria-label={dialogTitle || label || t("custom.edit_icon")}
           onClick={() => {
             if (!isLoading) {
-              document.getElementById(`file-input-${name}`)?.click();
+              fileInputRef.current?.click();
             }
           }}
+          sx={(theme) => ({
+            p: 0,
+            border: 0,
+            background: "none",
+            borderRadius: "50%",
+            cursor: isLoading ? "wait" : "pointer",
+            display: "block",
+            "&:focus-visible": {
+              outline: `3px solid ${theme.palette.primary.main}`,
+              outlineOffset: "3px",
+            },
+          })}
         >
-          {!currentPreview && <AddAPhotoIcon sx={{ fontSize: 36 }} />}
-        </Avatar>
+          <Avatar
+            src={currentPreview}
+            sx={(theme) => ({
+              width: size,
+              height: size,
+              fontSize: size >= 96 ? "2rem" : "1.5rem",
+              fontWeight: 600,
+              border: "2px solid",
+              borderColor: "primary.main",
+              bgcolor: currentPreview
+                ? theme.palette.surface.category
+                : theme.palette.surface.primaryContainer,
+              color: theme.palette.surface.onPrimaryContainer,
+              opacity: isLoading ? 0.5 : 1,
+              "& img": {
+                objectFit,
+                padding: objectFit === "contain" ? "10px" : 0,
+              },
+              "&:hover": { opacity: 0.85 },
+            })}
+          >
+            {!currentPreview &&
+              (fallbackText || <AddAPhotoIcon sx={{ fontSize: 36 }} />)}
+          </Avatar>
+        </Box>
         {isLoading && (
           <CircularProgress
             size={28}
@@ -193,13 +242,39 @@ const ImageEditor = <TFieldValues extends FieldValues>({
           />
         )}
         <input
+          ref={fileInputRef}
           type="file"
           id={`file-input-${name}`}
           accept="image/*"
-          style={{ display: "none" }}
+          tabIndex={-1}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            clipPath: "inset(50%)",
+            overflow: "hidden",
+            width: 1,
+            height: 1,
+            margin: -1,
+            padding: 0,
+            border: 0,
+          }}
           onChange={onFileChange}
         />
       </Box>
+
+      {allowRemove && currentPreview && (
+        <Button
+          type="button"
+          size="small"
+          color="error"
+          startIcon={<DeleteIcon />}
+          onClick={() => onChange(null)}
+          disabled={isLoading}
+          sx={{ mt: 1 }}
+        >
+          {t("custom.remove_picture")}
+        </Button>
+      )}
 
       <Dialog
         open={isDialogOpen}
@@ -207,7 +282,7 @@ const ImageEditor = <TFieldValues extends FieldValues>({
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>{t("custom.edit_icon")}</DialogTitle>
+        <DialogTitle>{dialogTitle || t("custom.edit_icon")}</DialogTitle>
         <DialogContent sx={{ height: 400, position: "relative", p: 0 }}>
           {imageSrc && (
             <Cropper
@@ -237,10 +312,10 @@ const ImageEditor = <TFieldValues extends FieldValues>({
             />
           </Box>
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
-            <Button onClick={() => setIsDialogOpen(false)}>
+            <Button type="button" onClick={() => setIsDialogOpen(false)}>
               {t("custom.cancel")}
             </Button>
-            <Button variant="contained" onClick={handleSaveCrop}>
+            <Button type="button" variant="contained" onClick={handleSaveCrop}>
               {t("custom.apply")}
             </Button>
           </Box>

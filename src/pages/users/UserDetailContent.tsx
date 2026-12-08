@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Alert, Box, Chip, CircularProgress, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Typography,
+} from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 import { useApi } from "../../api/ApiContext";
 import type { Application, User } from "../../api/client";
 import { useNotify } from "../../components/NotificationContext";
+import { getUserFullName } from "../../utils/userDisplay";
 import { AppPermissionCard } from "./AppPermissionCard";
+import { EditUserDialog } from "./EditUserDialog";
 import { UserAvatar } from "./UserAvatar";
 import { getAccessRoleName, hasAppAccess, hasAppRole } from "./permissions";
+import type { EditUserFormValues } from "./types";
 
 interface UserDetailContentProps {
   userId: number;
@@ -25,10 +36,11 @@ export const UserDetailContent = ({
   initialUser,
 }: UserDetailContentProps) => {
   const { t } = useTranslation();
-  const { userApi, applicationApi } = useApi();
+  const { userApi, applicationApi, imageApi } = useApi();
   const notify = useNotify();
   const queryClient = useQueryClient();
   const [pendingKeys, setPendingKeys] = useState<Set<string>>(new Set());
+  const [showEditDialog, setShowEditDialog] = useState(false);
 
   const userQuery = useQuery({
     queryKey: ["users", userId],
@@ -46,6 +58,52 @@ export const UserDetailContent = ({
   const appsQuery = useQuery({
     queryKey: ["applications", "withRoles"],
     queryFn: () => applicationApi.getVisibleApplications(),
+  });
+
+  const updateUserMutation = useMutation({
+    mutationFn: async (values: EditUserFormValues) => {
+      const current = userQuery.data;
+      if (!current) {
+        throw new Error("User not loaded");
+      }
+
+      let imageFilename: string | null = current.image ?? null;
+      if (values.image === null || values.image === "") {
+        imageFilename = null;
+      } else if (
+        values.image &&
+        typeof values.image === "object" &&
+        values.image.rawFile instanceof File
+      ) {
+        const uploaded = await imageApi.uploadImage({
+          file: values.image.rawFile,
+        });
+        imageFilename = uploaded.filename ?? null;
+      } else if (typeof values.image === "string") {
+        imageFilename = values.image.trim() || null;
+      }
+
+      return userApi.updateUser({
+        id: userId,
+        user: {
+          ...current,
+          username: values.username,
+          email: values.email || null,
+          firstName: values.firstName || null,
+          lastName: values.lastName || null,
+          image: imageFilename,
+        },
+      });
+    },
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(["users", userId], updatedUser);
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
+      notify(t("custom.user_updated"), { type: "success" });
+      setShowEditDialog(false);
+    },
+    onError: (err: Error) => {
+      notify(`Error: ${err.message}`, { type: "error" });
+    },
   });
 
   const roleMutation = useMutation({
@@ -125,6 +183,7 @@ export const UserDetailContent = ({
   }
 
   const user = userQuery.data;
+  const fullName = getUserFullName(user);
   const userRoles = userRolesQuery.data ?? [];
   const allApplications = appsQuery.data ?? [];
 
@@ -160,12 +219,29 @@ export const UserDetailContent = ({
       >
         <UserAvatar user={user} size={80} />
         <Typography variant="h5" component="h2" sx={{ mt: 2 }}>
-          {user?.username ?? ""}
+          {fullName || user?.username || ""}
         </Typography>
+        {fullName && user?.username ? (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+            @{user.username}
+          </Typography>
+        ) : null}
         {user?.email ? (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
             {user.email}
           </Typography>
+        ) : null}
+        {user ? (
+          <Button
+            type="button"
+            variant="outlined"
+            size="small"
+            startIcon={<EditIcon />}
+            onClick={() => setShowEditDialog(true)}
+            sx={{ mt: 1.5 }}
+          >
+            {t("custom.edit_user")}
+          </Button>
         ) : null}
         {userRoles.length > 0 ? (
           <Box
@@ -244,6 +320,14 @@ export const UserDetailContent = ({
           </Box>
         )}
       </Box>
+
+      <EditUserDialog
+        open={showEditDialog}
+        user={user}
+        isPending={updateUserMutation.isPending}
+        onClose={() => setShowEditDialog(false)}
+        onSave={(values) => updateUserMutation.mutate(values)}
+      />
     </Box>
   );
 };

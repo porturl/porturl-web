@@ -10,6 +10,7 @@ import {
   DialogTitle,
   TextField,
 } from "@mui/material";
+import ImageEditor from "../../components/ImageEditor";
 import type { CreateUserFormValues } from "./types";
 
 interface CreateUserDialogProps {
@@ -18,6 +19,8 @@ interface CreateUserDialogProps {
   onClose: () => void;
   onCreate: (values: CreateUserFormValues) => void;
 }
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const CreateUserDialog = ({
   open,
@@ -28,14 +31,26 @@ export const CreateUserDialog = ({
   const { t } = useTranslation();
 
   const { control, handleSubmit, reset } = useForm<CreateUserFormValues>({
-    defaultValues: { username: "", email: "" },
+    defaultValues: {
+      username: "",
+      email: "",
+      firstName: "",
+      lastName: "",
+      image: undefined,
+    },
     mode: "onBlur",
     reValidateMode: "onChange",
   });
 
   useEffect(() => {
     if (!open) {
-      reset({ username: "", email: "" });
+      reset({
+        username: "",
+        email: "",
+        firstName: "",
+        lastName: "",
+        image: undefined,
+      });
     }
   }, [open, reset]);
 
@@ -43,6 +58,9 @@ export const CreateUserDialog = ({
     onCreate({
       username: values.username.trim(),
       email: values.email.trim(),
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      image: values.image,
     });
   });
 
@@ -60,6 +78,17 @@ export const CreateUserDialog = ({
         </DialogTitle>
         <DialogContent>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+            <ImageEditor
+              name="image"
+              control={control}
+              label={t("custom.profile_picture")}
+              dialogTitle={t("custom.edit_profile_picture")}
+              filename="avatar.png"
+              objectFit="cover"
+              allowRemove
+              size={96}
+              isLoading={isPending}
+            />
             <Controller
               name="username"
               control={control}
@@ -97,14 +126,59 @@ export const CreateUserDialog = ({
               )}
             />
             <Controller
-              name="email"
+              name="firstName"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   fullWidth
+                  label={t("custom.user_first_name_optional")}
+                  slotProps={{
+                    htmlInput: {
+                      autoComplete: "given-name",
+                      enterKeyHint: "next",
+                    },
+                  }}
+                />
+              )}
+            />
+            <Controller
+              name="lastName"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  fullWidth
+                  label={t("custom.user_last_name_optional")}
+                  slotProps={{
+                    htmlInput: {
+                      autoComplete: "family-name",
+                      enterKeyHint: "next",
+                    },
+                  }}
+                />
+              )}
+            />
+            <Controller
+              name="email"
+              control={control}
+              rules={{
+                validate: (value) => {
+                  const trimmed = value.trim();
+                  if (trimmed && !EMAIL_PATTERN.test(trimmed)) {
+                    return t("validation.email");
+                  }
+                  return true;
+                },
+              }}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...field}
+                  fullWidth
                   type="email"
                   label={t("custom.user_email_optional")}
+                  error={Boolean(fieldState.error)}
+                  helperText={fieldState.error?.message}
                   slotProps={{
                     htmlInput: {
                       autoComplete: "email",

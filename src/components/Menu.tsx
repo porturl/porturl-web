@@ -6,7 +6,6 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import SettingsIcon from "@mui/icons-material/Settings";
 import {
-  Avatar,
   Box,
   List,
   ListItem,
@@ -16,6 +15,8 @@ import {
   Tooltip,
 } from "@mui/material";
 import { useApi } from "../api/ApiContext";
+import { UserAvatar } from "./UserAvatar";
+import { getUserDisplayName } from "../utils/userDisplay";
 
 interface MyMenuProps {
   open: boolean;
@@ -35,11 +36,17 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
   });
   const isAdmin = userRoles.includes("ROLE_ADMIN");
 
-  const fullName =
-    auth.user?.profile.preferred_username ||
+  const { data: currentUser } = useQuery({
+    queryKey: ["users", "current"],
+    queryFn: () => userApi.getCurrentUser(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const oidcFallbackName =
     auth.user?.profile.name ||
+    auth.user?.profile.preferred_username ||
     auth.user?.profile.email;
-  const avatar = auth.user?.profile.picture;
+  const oidcFallbackAvatar = auth.user?.profile.picture;
 
   const isDashboardActive =
     location.pathname === "/" ||
@@ -71,7 +78,8 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
     },
   ];
 
-  const profileLabel = fullName || t("pages.profile");
+  const profileLabel =
+    getUserDisplayName(currentUser) || oidcFallbackName || t("pages.profile");
   const isProfileActive = location.pathname.startsWith("/profile");
 
   const renderItem = (item: {
@@ -149,17 +157,12 @@ export const MyMenu = ({ open, onNavigate }: MyMenuProps) => {
           label: profileLabel,
           selected: isProfileActive,
           icon: (
-            <Avatar
-              src={avatar}
-              sx={{
-                width: 24,
-                height: 24,
-                fontSize: "0.75rem",
-                bgcolor: "primary.main",
-              }}
-            >
-              {fullName?.[0]}
-            </Avatar>
+            <UserAvatar
+              user={currentUser}
+              size={24}
+              fallbackName={oidcFallbackName}
+              fallbackSrc={oidcFallbackAvatar}
+            />
           ),
         })}
       </List>

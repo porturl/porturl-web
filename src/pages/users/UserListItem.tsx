@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import type { User } from "../../api/client";
+import { getUserFullName } from "../../utils/userDisplay";
 import { UserAvatar } from "./UserAvatar";
 
 interface UserListItemProps {
@@ -27,6 +28,11 @@ export const UserListItem = ({
   onDelete,
 }: UserListItemProps) => {
   const { t } = useTranslation();
+  const fullName = getUserFullName(user);
+  const primaryLabel = fullName || user.username || "";
+  const secondaryLabel = fullName
+    ? [user.username, user.email].filter(Boolean).join(" · ")
+    : (user.email ?? "");
 
   const idLabel =
     user.id !== undefined
@@ -98,9 +104,9 @@ export const UserListItem = ({
                 lineHeight: 1.3,
               })}
             >
-              {user.username ?? ""}
+              {primaryLabel}
             </Typography>
-            {user.email ? (
+            {secondaryLabel ? (
               <Typography
                 variant="body2"
                 noWrap
@@ -112,7 +118,7 @@ export const UserListItem = ({
                       : theme.palette.text.secondary,
                 })}
               >
-                {user.email}
+                {secondaryLabel}
               </Typography>
             ) : null}
             {idLabel ? (

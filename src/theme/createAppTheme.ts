@@ -120,7 +120,7 @@ export function createAppTheme(
             },
           },
           html: {
-            overflowY: "scroll",
+            scrollbarGutter: "stable",
           },
           body: {
             backgroundColor: tokens.canvas,

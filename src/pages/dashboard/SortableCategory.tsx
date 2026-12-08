@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -38,6 +38,8 @@ import {
   categoryContainerSx,
   categoryHeaderSx,
   dragHandleSx,
+  MASONRY_GAP,
+  MASONRY_ROW_HEIGHT,
 } from "./Dashboard.styles";
 import { SortableApplication } from "./SortableApplication";
 import {
@@ -74,6 +76,26 @@ export const SortableCategory = ({
   const { t } = useTranslation();
   const { categoryApi } = useApi();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [rowSpan, setRowSpan] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+
+    const updateSpan = () => {
+      const height = el.getBoundingClientRect().height;
+      const nextSpan = Math.max(
+        1,
+        Math.ceil((height + MASONRY_GAP) / MASONRY_ROW_HEIGHT),
+      );
+      setRowSpan((prev) => (prev === nextSpan ? prev : nextSpan));
+    };
+
+    const observer = new ResizeObserver(updateSpan);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => categoryApi.deleteCategory({ id }),
@@ -105,6 +127,7 @@ export const SortableCategory = ({
   const style = {
     transform: CSS.Translate.toString(transform),
     transition,
+    gridRowEnd: rowSpan ? `span ${rowSpan}` : undefined,
   };
 
   const canModifyCategory = Boolean(category.isPersonal) || isAdmin;
@@ -144,8 +167,8 @@ export const SortableCategory = ({
   };
 
   return (
-    <Box ref={setNodeRef} style={style}>
-      <Box sx={categoryContainerSx(isDragging, isDropOver)}>
+    <Box ref={setNodeRef} style={style} sx={{ minWidth: 0 }}>
+      <Box ref={contentRef} sx={categoryContainerSx(isDragging, isDropOver)}>
         <Box
           sx={{
             opacity: isDragging ? 0.18 : 1,

@@ -1,5 +1,8 @@
 import { alpha, type SxProps, type Theme } from "@mui/material";
 
+export const MASONRY_ROW_HEIGHT = 4;
+export const MASONRY_GAP = 24;
+
 export const dashboardGridSx = (viewMode: "list" | "grid"): SxProps<Theme> => ({
   display: "grid",
   gridTemplateColumns:
@@ -13,7 +16,10 @@ export const dashboardGridSx = (viewMode: "list" | "grid"): SxProps<Theme> => ({
           xs: "1fr",
           lg: "repeat(2, minmax(0, 1fr))",
         },
-  gap: 3,
+  gridAutoRows: `${MASONRY_ROW_HEIGHT}px`,
+  gridAutoFlow: "dense",
+  columnGap: `${MASONRY_GAP}px`,
+  rowGap: 0,
   alignItems: "start",
 });
 
@@ -234,10 +240,15 @@ export const dragOverlayAppSx: SxProps<Theme> = (theme) => ({
 });
 
 export const visuallyHiddenSx: SxProps<Theme> = {
-  position: "absolute",
-  width: 1,
-  height: 1,
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "1px",
+  height: "1px",
+  margin: 0,
+  padding: 0,
   overflow: "hidden",
   clipPath: "inset(50%)",
   whiteSpace: "nowrap",
+  pointerEvents: "none",
 };

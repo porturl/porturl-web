@@ -33,6 +33,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache OpenAPI Generator CLI
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/@openapitools/openapi-generator-cli/versions
+          key: ${{ runner.os }}-openapi-generator-${{ hashFiles('openapitools.json') }}
+
       - name: Build production application
         run: npm run build
 

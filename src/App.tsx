@@ -11,6 +11,10 @@ import {
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { AppThemeProvider } from "./theme";
 import { Layout } from "./components/Layout";
+import {
+  parseBrandingPayload,
+  useBranding,
+} from "./components/BrandingContext";
 import { NotificationProvider } from "./components/NotificationContext";
 import { ApiProvider, useApi } from "./api/ApiContext";
 import { ApiError } from "./api/client";
@@ -20,6 +24,27 @@ import { CategoryCreate, CategoryEdit } from "./pages/Categories";
 import { UserDetail, UserList } from "./pages/users";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+
+const BrandingSync = ({ apiUrl }: { apiUrl: string }) => {
+  const { brandingApi } = useApi();
+  const { setBranding } = useBranding();
+
+  const { data } = useQuery({
+    queryKey: ["branding"],
+    queryFn: () => brandingApi.getBranding(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  useEffect(() => {
+    if (!data) return;
+    const backendBaseUrl = apiUrl.endsWith("/api")
+      ? apiUrl.slice(0, -4)
+      : apiUrl;
+    setBranding(parseBrandingPayload(data, backendBaseUrl));
+  }, [data, apiUrl, setBranding]);
+
+  return null;
+};
 
 const AdminRoute = ({ children }: { children: ReactNode }) => {
   const { userApi } = useApi();
@@ -158,6 +183,7 @@ const AppContent = () => {
     <NotificationProvider>
       <ApiProvider apiUrl={apiUrl} accessToken={auth.user?.access_token}>
         <QueryClientProvider client={queryClient}>
+          <BrandingSync apiUrl={apiUrl} />
           <BrowserRouter>
             <Routes>
               <Route element={<Layout />}>

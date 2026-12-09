@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { CssBaseline, ThemeProvider, type Theme } from "@mui/material";
+import { useBranding } from "../components/BrandingContext";
 import { createAppTheme } from "./createAppTheme";
 import {
   isValidPaletteId,
@@ -56,20 +57,22 @@ function readStoredThemeMode(): ThemeMode {
   return "system";
 }
 
-function readStoredColorSource(): ColorSource {
-  return safeGetStorage(STORAGE_KEY_COLOR_SOURCE) === "custom"
-    ? "custom"
-    : "predefined";
+function readStoredColorSource(): ColorSource | null {
+  const stored = safeGetStorage(STORAGE_KEY_COLOR_SOURCE);
+  if (stored === "custom" || stored === "predefined") {
+    return stored;
+  }
+  return null;
 }
 
-function readStoredPalette(): PaletteId {
+function readStoredPalette(): PaletteId | null {
   const stored = safeGetStorage(STORAGE_KEY_PALETTE);
-  return isValidPaletteId(stored) ? stored : "Default";
+  return isValidPaletteId(stored) ? stored : null;
 }
 
-function readStoredCustomColor(): string {
+function readStoredCustomColor(): string | null {
   const stored = safeGetStorage(STORAGE_KEY_CUSTOM_COLOR);
-  return (stored && normalizeHexColor(stored)) || DEFAULT_CUSTOM_COLOR;
+  return stored ? normalizeHexColor(stored) : null;
 }
 
 function readStoredTranslucentApps(): boolean {
@@ -119,34 +122,42 @@ interface AppThemeContextValue {
   predefinedPalette: PaletteId;
   customColor: string;
   translucentAppBackground: boolean;
+  brandHasColorScheme: boolean;
+  colorLockedByBranding: boolean;
+  hasUserColorPreference: boolean;
   tokens: ThemeTokens;
   muiTheme: Theme;
   setThemeMode: (mode: ThemeMode) => void;
   setColorSource: (source: ColorSource) => void;
   setPredefinedPalette: (palette: PaletteId) => void;
   setCustomColor: (hex: string) => void;
+  clearUserColorPreference: () => void;
   setTranslucentAppBackground: (translucent: boolean) => void;
 }
 
 const AppThemeContext = createContext<AppThemeContextValue | null>(null);
 
 export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
+  const { branding } = useBranding();
+
   const [themeMode, setThemeModeState] = useState<ThemeMode>(readStoredThemeMode);
   const [systemMode, setSystemMode] = useState<ResolvedThemeMode>(getSystemMode);
-  const [colorSource, setColorSourceState] = useState<ColorSource>(
-    readStoredColorSource,
-  );
-  const [predefinedPalette, setPredefinedPaletteState] = useState<PaletteId>(
+  const [userColorSource, setUserColorSourceState] =
+    useState<ColorSource | null>(readStoredColorSource);
+  const [userPalette, setUserPaletteState] = useState<PaletteId | null>(
     readStoredPalette,
   );
-  const [customColor, setCustomColorState] = useState<string>(
+  const [userCustomColor, setUserCustomColorState] = useState<string | null>(
     readStoredCustomColor,
   );
   const [translucentAppBackground, setTranslucentAppBackgroundState] =
     useState<boolean>(readStoredTranslucentApps);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
       return;
     }
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -163,13 +174,13 @@ export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
         setThemeModeState(readStoredThemeMode());
       }
       if (event.key === STORAGE_KEY_COLOR_SOURCE || event.key === null) {
-        setColorSourceState(readStoredColorSource());
+        setUserColorSourceState(readStoredColorSource());
       }
       if (event.key === STORAGE_KEY_PALETTE || event.key === null) {
-        setPredefinedPaletteState(readStoredPalette());
+        setUserPaletteState(readStoredPalette());
       }
       if (event.key === STORAGE_KEY_CUSTOM_COLOR || event.key === null) {
-        setCustomColorState(readStoredCustomColor());
+        setUserCustomColorState(readStoredCustomColor());
       }
       if (event.key === STORAGE_KEY_TRANSLUCENT_APPS || event.key === null) {
         setTranslucentAppBackgroundState(readStoredTranslucentApps());
@@ -179,27 +190,75 @@ export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
+  const brandHasColorScheme =
+    branding.colorSource === "predefined" || branding.colorSource === "custom";
+  const colorLockedByBranding =
+    brandHasColorScheme && branding.allowUserColorOverride === false;
+  const hasUserColorPreference =
+    userColorSource !== null ||
+    userPalette !== null ||
+    userCustomColor !== null;
+
+  const useBrandColor =
+    brandHasColorScheme && (colorLockedByBranding || !hasUserColorPreference);
+
+  const colorSource: ColorSource = useBrandColor
+    ? branding.colorSource!
+    : (userColorSource ??
+      (userCustomColor && !userPalette ? "custom" : "predefined"));
+  const predefinedPalette: PaletteId = useBrandColor
+    ? (branding.predefinedPalette ?? "Default")
+    : (userPalette ?? branding.predefinedPalette ?? "Default");
+  const customColor: string = useBrandColor
+    ? (branding.customColor ?? DEFAULT_CUSTOM_COLOR)
+    : (userCustomColor ?? branding.customColor ?? DEFAULT_CUSTOM_COLOR);
+
   const setThemeMode = useCallback((mode: ThemeMode) => {
     setThemeModeState(mode);
     // Remove stored value when returning to system default
     safeSetStorage(STORAGE_KEY_THEME_MODE, mode === "system" ? null : mode);
   }, []);
 
-  const setColorSource = useCallback((source: ColorSource) => {
-    setColorSourceState(source);
-    safeSetStorage(STORAGE_KEY_COLOR_SOURCE, source);
-  }, []);
+  const setColorSource = useCallback(
+    (source: ColorSource) => {
+      if (colorLockedByBranding) return;
+      setUserColorSourceState(source);
+      safeSetStorage(STORAGE_KEY_COLOR_SOURCE, source);
+    },
+    [colorLockedByBranding],
+  );
 
-  const setPredefinedPalette = useCallback((palette: PaletteId) => {
-    setPredefinedPaletteState(palette);
-    safeSetStorage(STORAGE_KEY_PALETTE, palette);
-  }, []);
+  const setPredefinedPalette = useCallback(
+    (palette: PaletteId) => {
+      if (colorLockedByBranding) return;
+      setUserColorSourceState("predefined");
+      setUserPaletteState(palette);
+      safeSetStorage(STORAGE_KEY_COLOR_SOURCE, "predefined");
+      safeSetStorage(STORAGE_KEY_PALETTE, palette);
+    },
+    [colorLockedByBranding],
+  );
 
-  const setCustomColor = useCallback((hex: string) => {
-    const normalized = normalizeHexColor(hex);
-    if (!normalized) return;
-    setCustomColorState(normalized);
-    safeSetStorage(STORAGE_KEY_CUSTOM_COLOR, normalized);
+  const setCustomColor = useCallback(
+    (hex: string) => {
+      if (colorLockedByBranding) return;
+      const normalized = normalizeHexColor(hex);
+      if (!normalized) return;
+      setUserColorSourceState("custom");
+      setUserCustomColorState(normalized);
+      safeSetStorage(STORAGE_KEY_COLOR_SOURCE, "custom");
+      safeSetStorage(STORAGE_KEY_CUSTOM_COLOR, normalized);
+    },
+    [colorLockedByBranding],
+  );
+
+  const clearUserColorPreference = useCallback(() => {
+    setUserColorSourceState(null);
+    setUserPaletteState(null);
+    setUserCustomColorState(null);
+    safeSetStorage(STORAGE_KEY_COLOR_SOURCE, null);
+    safeSetStorage(STORAGE_KEY_PALETTE, null);
+    safeSetStorage(STORAGE_KEY_CUSTOM_COLOR, null);
   }, []);
 
   const setTranslucentAppBackground = useCallback((translucent: boolean) => {
@@ -242,12 +301,16 @@ export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
       predefinedPalette,
       customColor,
       translucentAppBackground,
+      brandHasColorScheme,
+      colorLockedByBranding,
+      hasUserColorPreference,
       tokens,
       muiTheme,
       setThemeMode,
       setColorSource,
       setPredefinedPalette,
       setCustomColor,
+      clearUserColorPreference,
       setTranslucentAppBackground,
     }),
     [
@@ -258,12 +321,16 @@ export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
       predefinedPalette,
       customColor,
       translucentAppBackground,
+      brandHasColorScheme,
+      colorLockedByBranding,
+      hasUserColorPreference,
       tokens,
       muiTheme,
       setThemeMode,
       setColorSource,
       setPredefinedPalette,
       setCustomColor,
+      clearUserColorPreference,
       setTranslucentAppBackground,
     ],
   );

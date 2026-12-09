@@ -3,10 +3,18 @@ import ReactDOM from "react-dom/client";
 import { AuthProvider, AuthProviderProps } from "react-oidc-context";
 import "./i18n";
 import { App } from "./App";
+import {
+  BrandingProvider,
+  DEFAULT_BRANDING,
+  parseBrandingPayload,
+  type BrandingState,
+} from "./components/BrandingContext";
 import { getOidcConfig } from "./services/oidcConfig";
 
 const Root = () => {
   const [oidcConfig, setOidcConfig] = useState<AuthProviderProps | null>(null);
+  const [initialBranding, setInitialBranding] =
+    useState<BrandingState>(DEFAULT_BRANDING);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -24,6 +32,12 @@ const Root = () => {
         }
         const data = await response.json();
         const authority = data.auth?.["issuer-uri"];
+
+        if (data.branding) {
+          setInitialBranding(
+            parseBrandingPayload(data.branding, backendBaseUrl),
+          );
+        }
 
         if (!authority) {
           throw new Error("OIDC Authority not found in backend configuration");
@@ -75,9 +89,11 @@ const Root = () => {
   }
 
   return (
-    <AuthProvider {...oidcConfig}>
-      <App />
-    </AuthProvider>
+    <BrandingProvider initialBranding={initialBranding}>
+      <AuthProvider {...oidcConfig}>
+        <App />
+      </AuthProvider>
+    </BrandingProvider>
   );
 };
 

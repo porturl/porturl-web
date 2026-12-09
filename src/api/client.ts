@@ -1,6 +1,7 @@
 import {
   AdminApi,
   ApplicationApi,
+  BrandingApi,
   CategoryApi,
   Configuration,
   ImageApi,
@@ -14,6 +15,9 @@ export type {
   ApplicationExport,
   ApplicationUpdateRequest,
   ApplicationWithRolesDto,
+  Branding,
+  BrandingExport,
+  BrandingUpdateRequest,
   Category,
   CategoryApplicationSortModeEnum,
   CategoryExport,
@@ -44,6 +48,7 @@ export class ApiError extends Error {
 export interface PortUrlApiClients {
   adminApi: AdminApi;
   applicationApi: ApplicationApi;
+  brandingApi: BrandingApi;
   categoryApi: CategoryApi;
   imageApi: ImageApi;
   userApi: UserApi;
@@ -105,6 +110,7 @@ export const createApiClients = (
   return {
     adminApi: new AdminApi(configuration),
     applicationApi: new ApplicationApi(configuration),
+    brandingApi: new BrandingApi(configuration),
     categoryApi: new CategoryApi(configuration),
     imageApi: new ImageApi(configuration),
     userApi: new UserApi(configuration),

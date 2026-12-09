@@ -190,5 +190,28 @@ export const de = {
     icon_fetched: "Icon abgerufen und gespeichert",
     icon_fetch_failed: "Icon konnte nicht abgerufen werden",
     favicon_not_found: "Unter dieser URL wurde kein Icon gefunden",
+    branding: "Branding",
+    branding_description:
+      "Instanznamen und Logo für Kopfleiste, Browser-Favicon und mobile Seitenleiste anpassen.",
+    branding_name: "Instanzname",
+    branding_name_hint:
+      'Leer lassen für Standard („{{defaultName}}“).',
+    branding_logo: "Logo & Favicon",
+    branding_upload_logo: "Logo hochladen",
+    branding_use_default_icon: "Standard-Icon verwenden",
+    branding_reset: "Auf Standard zurücksetzen",
+    branding_crop_logo: "Logo zuschneiden",
+    branding_saved: "Branding aktualisiert",
+    branding_save_failed: "Branding konnte nicht gespeichert werden",
+    branding_reset_success: "Branding auf Standard zurückgesetzt",
+    branding_color_scheme: "Standard-Farbschema",
+    branding_color_none: "App-Standard (nicht festgelegt)",
+    branding_allow_user_color_override:
+      "Benutzern erlauben, das Farbschema zu überschreiben",
+    branding_allow_user_color_override_hint:
+      "Wenn deaktiviert, verwenden alle Benutzer das Farbschema des Instanz-Brandings.",
+    branding_color_locked:
+      "Das Farbschema wird durch das Instanz-Branding vorgegeben und kann nicht überschrieben werden.",
+    branding_use_default_color: "Branding-Standard verwenden",
   },
 };

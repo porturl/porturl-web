@@ -186,5 +186,27 @@ export const en = {
     icon_fetched: "Icon fetched and saved",
     icon_fetch_failed: "Could not fetch icon",
     favicon_not_found: "Could not find an icon at this URL",
+    branding: "Branding",
+    branding_description:
+      "Customize the instance name and logo shown in the top bar, browser favicon, and mobile sidebar.",
+    branding_name: "Instance Name",
+    branding_name_hint:
+      'Leave blank to use default ("{{defaultName}}").',
+    branding_logo: "Logo & Favicon",
+    branding_upload_logo: "Upload Logo",
+    branding_use_default_icon: "Use Default Icon",
+    branding_reset: "Reset to Defaults",
+    branding_crop_logo: "Crop Logo",
+    branding_saved: "Branding updated",
+    branding_save_failed: "Failed to save branding",
+    branding_reset_success: "Branding reset to defaults",
+    branding_color_scheme: "Default Color Scheme",
+    branding_color_none: "App Default (Unset)",
+    branding_allow_user_color_override: "Allow users to override color scheme",
+    branding_allow_user_color_override_hint:
+      "When disabled, all users use the instance brand color scheme.",
+    branding_color_locked:
+      "Color theme is managed by the instance branding and cannot be overridden.",
+    branding_use_default_color: "Use Brand Default",
   },
 };

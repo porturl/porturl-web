@@ -33,6 +33,7 @@ import PaletteIcon from "@mui/icons-material/Palette";
 import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
 import WarningIcon from "@mui/icons-material/Warning";
 import { useHeader } from "../components/HeaderContext";
+import { BrandingSettingsCard } from "../components/BrandingSettingsCard";
 import { useNotify } from "../components/NotificationContext";
 import { useApi } from "../api/ApiContext";
 import type { ExportData } from "../api/client";
@@ -71,10 +72,14 @@ const Settings = () => {
     predefinedPalette,
     customColor,
     translucentAppBackground,
+    brandHasColorScheme,
+    colorLockedByBranding,
+    hasUserColorPreference,
     setThemeMode,
     setColorSource,
     setPredefinedPalette,
     setCustomColor,
+    clearUserColorPreference,
     setTranslucentAppBackground,
   } = useAppTheme();
 
@@ -269,15 +274,44 @@ const Settings = () => {
       {/* Color Theme (Predefined & Custom) */}
       <Card variant="outlined">
         <CardContent>
-          <Typography
-            variant="h6"
-            gutterBottom
-            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+              mb: 0.75,
+            }}
           >
-            <PaletteIcon fontSize="small" color="primary" />
-            {t("custom.color_theme")}
-          </Typography>
+            <Typography
+              variant="h6"
+              sx={{ display: "flex", alignItems: "center", gap: 1 }}
+            >
+              <PaletteIcon fontSize="small" color="primary" />
+              {t("custom.color_theme")}
+            </Typography>
+            {brandHasColorScheme &&
+              !colorLockedByBranding &&
+              hasUserColorPreference && (
+                <Button
+                  type="button"
+                  size="small"
+                  onClick={() => {
+                    setHexDraft(null);
+                    clearUserColorPreference();
+                  }}
+                >
+                  {t("custom.branding_use_default_color")}
+                </Button>
+              )}
+          </Box>
           <Divider sx={{ mb: 1.5 }} />
+
+          {colorLockedByBranding && (
+            <Alert severity="info" sx={{ mb: 1.5 }}>
+              {t("custom.branding_color_locked")}
+            </Alert>
+          )}
 
           <RadioGroup
             value={colorSource}
@@ -285,8 +319,9 @@ const Settings = () => {
           >
             <FormControlLabel
               value="predefined"
-              control={<Radio size="small" />}
+              control={<Radio size="small" disabled={colorLockedByBranding} />}
               label={t("custom.color_predefined")}
+              disabled={colorLockedByBranding}
             />
             {colorSource === "predefined" && (
               <Box
@@ -297,6 +332,7 @@ const Settings = () => {
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
                   gap: 1.25,
+                  opacity: colorLockedByBranding ? 0.6 : 1,
                 }}
               >
                 {PALETTE_ORDER.map((paletteId: PaletteId) => {
@@ -306,6 +342,7 @@ const Settings = () => {
                     <ButtonBase
                       key={paletteId}
                       onClick={() => setPredefinedPalette(paletteId)}
+                      disabled={colorLockedByBranding}
                       aria-pressed={selected}
                       sx={(theme) => ({
                         display: "flex",
@@ -326,7 +363,9 @@ const Settings = () => {
                           : theme.palette.text.primary,
                         transition: "border-color 0.15s ease, background-color 0.15s ease",
                         "&:hover": {
-                          borderColor: theme.palette.primary.main,
+                          borderColor: colorLockedByBranding
+                            ? undefined
+                            : theme.palette.primary.main,
                         },
                       })}
                     >
@@ -383,11 +422,19 @@ const Settings = () => {
 
             <FormControlLabel
               value="custom"
-              control={<Radio size="small" />}
+              control={<Radio size="small" disabled={colorLockedByBranding} />}
               label={t("custom.color_custom")}
+              disabled={colorLockedByBranding}
             />
             {colorSource === "custom" && (
-              <Box sx={{ pl: 4, pt: 1, pb: 0.5 }}>
+              <Box
+                sx={{
+                  pl: 4,
+                  pt: 1,
+                  pb: 0.5,
+                  opacity: colorLockedByBranding ? 0.6 : 1,
+                }}
+              >
                 <Box
                   sx={{
                     display: "flex",
@@ -406,7 +453,7 @@ const Settings = () => {
                       borderRadius: "50%",
                       bgcolor: customColor,
                       border: `2px solid ${theme.palette.surface.borderStrong}`,
-                      cursor: "pointer",
+                      cursor: colorLockedByBranding ? "default" : "pointer",
                       overflow: "hidden",
                       flexShrink: 0,
                       forcedColorAdjust: "none",
@@ -416,6 +463,7 @@ const Settings = () => {
                     <input
                       type="color"
                       value={customColor}
+                      disabled={colorLockedByBranding}
                       onChange={(e) => handlePickCustomColor(e.target.value)}
                       style={{
                         opacity: 0,
@@ -423,7 +471,7 @@ const Settings = () => {
                         inset: 0,
                         width: "100%",
                         height: "100%",
-                        cursor: "pointer",
+                        cursor: colorLockedByBranding ? "default" : "pointer",
                       }}
                     />
                   </Box>
@@ -431,6 +479,7 @@ const Settings = () => {
                     size="small"
                     label={t("custom.custom_accent_color")}
                     value={hexInput}
+                    disabled={colorLockedByBranding}
                     onChange={handleHexInputChange}
                     onBlur={handleHexInputBlur}
                     sx={{ width: 140 }}
@@ -449,6 +498,7 @@ const Settings = () => {
                       <ButtonBase
                         key={swatch}
                         onClick={() => handlePickCustomColor(swatch)}
+                        disabled={colorLockedByBranding}
                         aria-label={swatch}
                         aria-pressed={isSelected}
                         sx={(theme) => ({
@@ -508,6 +558,9 @@ const Settings = () => {
           </FormControl>
         </CardContent>
       </Card>
+
+      {/* Branding (Admin) */}
+      {isAdmin && <BrandingSettingsCard />}
 
       {/* Admin Operations */}
       {isAdmin && (

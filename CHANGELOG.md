@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/porturl/porturl-web/compare/v0.2.0...v0.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **prod:** update dependency @openapitools/openapi-generator-cli to v2.44.1 ([#82](https://github.com/porturl/porturl-web/issues/82)) ([09941f2](https://github.com/porturl/porturl-web/commit/09941f20b132e7a17e3108cf9214d47c0b7acd93))
+* **prod:** update dependency react-router to v8.5.4 ([#86](https://github.com/porturl/porturl-web/issues/86)) ([5c54392](https://github.com/porturl/porturl-web/commit/5c54392ba4987f3b52db36de66206a17287cf3f5))
+
 ## [0.2.0](https://github.com/porturl/porturl-web/compare/v0.1.0...v0.2.0) (2026-12-08)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/porturl/porturl-web/compare/v0.2.1...v0.2.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **prod:** update nginx docker tag to v1.31.11 ([#92](https://github.com/porturl/porturl-web/issues/92)) ([744ed63](https://github.com/porturl/porturl-web/commit/744ed6363083cb7cc236a6a883eb2280819244a2))
+* **prod:** update node.js to 86e5f87 ([#85](https://github.com/porturl/porturl-web/issues/85)) ([c9523aa](https://github.com/porturl/porturl-web/commit/c9523aa42b9920887b085ea78e1cf27615101495))
+
 ## [0.2.1](https://github.com/porturl/porturl-web/compare/v0.2.0...v0.2.1) (2026-12-09)
 
 

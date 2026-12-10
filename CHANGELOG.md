@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/porturl/porturl-web/compare/v0.2.2...v0.2.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **prod:** update dependency @types/node to v26.6.12 ([#96](https://github.com/porturl/porturl-web/issues/96)) ([b67be66](https://github.com/porturl/porturl-web/commit/b67be66091b93824a6ea47c0c6eb487cd944b1df))
+
 ## [0.2.2](https://github.com/porturl/porturl-web/compare/v0.2.1...v0.2.2) (2026-12-10)
 
 

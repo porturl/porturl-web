@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/porturl/porturl-web/compare/v0.2.0...v0.3.0) (2026-12-11)
+
+
+### Features
+
+* add admin user editing, profile pictures, and first/last name display ([9e1c7ba](https://github.com/porturl/porturl-web/commit/9e1c7ba70376349e83d1a98735ddf17c335947a6))
+* add branded top bar, dynamic favicon, and admin branding settings ([e01a54e](https://github.com/porturl/porturl-web/commit/e01a54e4e28748eac85b4c88f7e21d9382f21f35))
+* align user management with Android app ([1937a91](https://github.com/porturl/porturl-web/commit/1937a9196a4834a9c29d61889f0191e2c4e32157))
+* dynamically scale dashboard columns to available screen width ([aeb5769](https://github.com/porturl/porturl-web/commit/aeb5769126ddc66164210a2cea1291512e36e2c6))
+
+
+### Bug Fixes
+
+* **deps:** update nginx docker tag to v1.31.11 ([#91](https://github.com/porturl/porturl-web/issues/91)) ([86a30b4](https://github.com/porturl/porturl-web/commit/86a30b4967373b6632fcb34c4be023ae004e53e4))
+* **deps:** update node.js to 86e5f87 ([#83](https://github.com/porturl/porturl-web/issues/83)) ([4d5157f](https://github.com/porturl/porturl-web/commit/4d5157fe0676ff4561f6f046375042c908b6d8a2))
+
 ## [0.2.0](https://github.com/porturl/porturl-web/compare/v0.1.0...v0.2.0) (2026-12-08)
 
 

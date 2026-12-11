@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/porturl/porturl-web/compare/v0.2.3...v0.2.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **prod:** update dependency i18next to v27.2.12 ([#100](https://github.com/porturl/porturl-web/issues/100)) ([baea286](https://github.com/porturl/porturl-web/commit/baea2862da03408a0a7d38df0c87886db2f2a997))
+
 ## [0.2.3](https://github.com/porturl/porturl-web/compare/v0.2.2...v0.2.3) (2026-12-10)
 
 

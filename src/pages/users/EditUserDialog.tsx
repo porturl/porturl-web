@@ -170,7 +170,10 @@ export const EditUserDialog = ({
               rules={{
                 validate: (value) => {
                   const trimmed = value.trim();
-                  if (trimmed && !EMAIL_PATTERN.test(trimmed)) {
+                  if (!trimmed) {
+                    return t("validation.required");
+                  }
+                  if (!EMAIL_PATTERN.test(trimmed)) {
                     return t("validation.email");
                   }
                   return true;
@@ -179,9 +182,10 @@ export const EditUserDialog = ({
               render={({ field, fieldState }) => (
                 <TextField
                   {...field}
+                  required
                   fullWidth
                   type="email"
-                  label={t("custom.user_email_optional")}
+                  label={t("resources.users.fields.email")}
                   error={Boolean(fieldState.error)}
                   helperText={fieldState.error?.message}
                   slotProps={{

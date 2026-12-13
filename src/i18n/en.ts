@@ -111,7 +111,10 @@ export const en = {
       "Are you sure you want to permanently delete user {{username}}?",
     delete_user_aria: "Delete user {{username}}",
     manage_users: "Manage Users",
-    user_email_optional: "Email (Optional)",
+    user_email_password_hint:
+      "A password setup email will be sent to this address.",
+    send_password_email: "Send password email",
+    password_email_sent: "Password email sent to {{email}}",
     user_first_name_optional: "First Name (Optional)",
     user_last_name_optional: "Last Name (Optional)",
     user_permissions: "User Permissions",
@@ -190,8 +193,7 @@ export const en = {
     branding_description:
       "Customize the instance name and logo shown in the top bar, browser favicon, and mobile sidebar.",
     branding_name: "Instance Name",
-    branding_name_hint:
-      'Leave blank to use default ("{{defaultName}}").',
+    branding_name_hint: 'Leave blank to use default ("{{defaultName}}").',
     branding_logo: "Logo & Favicon",
     branding_upload_logo: "Upload Logo",
     branding_use_default_icon: "Use Default Icon",

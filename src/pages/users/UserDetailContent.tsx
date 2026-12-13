@@ -108,12 +108,14 @@ export const UserDetailContent = ({
   });
 
   const sendPasswordEmailMutation = useMutation({
-    mutationFn: () => userApi.sendUserPasswordEmail({ id: userId }),
-    onSuccess: () => {
-      notify(
-        t("custom.password_email_sent", { email: userQuery.data?.email ?? "" }),
-        { type: "success" },
-      );
+    mutationFn: async (targetEmail: string) => {
+      await userApi.sendUserPasswordEmail({ id: userId });
+      return targetEmail;
+    },
+    onSuccess: (targetEmail) => {
+      notify(t("custom.password_email_sent", { email: targetEmail }), {
+        type: "success",
+      });
     },
     onError: (err: Error) => {
       notify(`Error: ${err.message}`, { type: "error" });
@@ -275,7 +277,7 @@ export const UserDetailContent = ({
                   <LockResetIcon />
                 )
               }
-              onClick={() => sendPasswordEmailMutation.mutate()}
+              onClick={() => sendPasswordEmailMutation.mutate(user.email ?? "")}
               disabled={!user.email || sendPasswordEmailMutation.isPending}
             >
               {t("custom.send_password_email")}

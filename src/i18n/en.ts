@@ -114,7 +114,8 @@ export const en = {
     user_email_password_hint:
       "A password setup email will be sent to this address.",
     send_password_email: "Send password email",
-    password_email_sent: "Password email sent to {{email}}",
+    password_email_sent: "Password email sent",
+    password_email_failed: "Failed to send password email: {{message}}",
     user_first_name_optional: "First Name (Optional)",
     user_last_name_optional: "Last Name (Optional)",
     user_permissions: "User Permissions",

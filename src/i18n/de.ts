@@ -117,7 +117,9 @@ export const de = {
     user_email_password_hint:
       "An diese Adresse wird eine E-Mail zum Festlegen des Passworts gesendet.",
     send_password_email: "Passwort-E-Mail senden",
-    password_email_sent: "Passwort-E-Mail an {{email}} gesendet",
+    password_email_sent: "Passwort-E-Mail gesendet",
+    password_email_failed:
+      "Passwort-E-Mail konnte nicht gesendet werden: {{message}}",
     user_first_name_optional: "Vorname (Optional)",
     user_last_name_optional: "Nachname (Optional)",
     user_permissions: "Benutzerberechtigungen",

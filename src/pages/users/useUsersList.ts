@@ -49,7 +49,7 @@ export const useUsersList = (searchQuery: string) => {
       return userApi.createUser({
         user: {
           username: values.username,
-          email: values.email || null,
+          email: values.email,
           firstName: values.firstName || null,
           lastName: values.lastName || null,
           image: imageFilename,

@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
+import LockResetIcon from "@mui/icons-material/LockReset";
 import { useApi } from "../../api/ApiContext";
 import type { Application, User } from "../../api/client";
 import { useNotify } from "../../components/NotificationContext";
@@ -88,7 +89,7 @@ export const UserDetailContent = ({
         user: {
           ...current,
           username: values.username,
-          email: values.email || null,
+          email: values.email,
           firstName: values.firstName || null,
           lastName: values.lastName || null,
           image: imageFilename,
@@ -103,6 +104,20 @@ export const UserDetailContent = ({
     },
     onError: (err: Error) => {
       notify(`Error: ${err.message}`, { type: "error" });
+    },
+  });
+
+  const sendPasswordEmailMutation = useMutation({
+    mutationFn: () => userApi.sendUserPasswordEmail({ id: userId }),
+    onSuccess: () => {
+      notify(t("custom.password_email_sent"), {
+        type: "success",
+      });
+    },
+    onError: (err: Error) => {
+      notify(t("custom.password_email_failed", { message: err.message }), {
+        type: "error",
+      });
     },
   });
 
@@ -232,16 +247,41 @@ export const UserDetailContent = ({
           </Typography>
         ) : null}
         {user ? (
-          <Button
-            type="button"
-            variant="outlined"
-            size="small"
-            startIcon={<EditIcon />}
-            onClick={() => setShowEditDialog(true)}
-            sx={{ mt: 1.5 }}
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 1,
+              mt: 1.5,
+            }}
           >
-            {t("custom.edit_user")}
-          </Button>
+            <Button
+              type="button"
+              variant="outlined"
+              size="small"
+              startIcon={<EditIcon />}
+              onClick={() => setShowEditDialog(true)}
+            >
+              {t("custom.edit_user")}
+            </Button>
+            <Button
+              type="button"
+              variant="outlined"
+              size="small"
+              startIcon={
+                sendPasswordEmailMutation.isPending ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <LockResetIcon />
+                )
+              }
+              onClick={() => sendPasswordEmailMutation.mutate()}
+              disabled={!user.email || sendPasswordEmailMutation.isPending}
+            >
+              {t("custom.send_password_email")}
+            </Button>
+          </Box>
         ) : null}
         {userRoles.length > 0 ? (
           <Box

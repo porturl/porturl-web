@@ -13,6 +13,7 @@ import {
 import type { User } from "../../api/client";
 import ImageEditor from "../../components/ImageEditor";
 import { getUserInitials } from "../../utils/userDisplay";
+import { UserEmailField } from "./UserEmailField";
 import type { EditUserFormValues } from "./types";
 
 interface EditUserDialogProps {
@@ -22,8 +23,6 @@ interface EditUserDialogProps {
   onClose: () => void;
   onSave: (values: EditUserFormValues) => void;
 }
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const EditUserDialog = ({
   open,
@@ -164,38 +163,7 @@ export const EditUserDialog = ({
                 />
               )}
             />
-            <Controller
-              name="email"
-              control={control}
-              rules={{
-                validate: (value) => {
-                  const trimmed = value.trim();
-                  if (trimmed && !EMAIL_PATTERN.test(trimmed)) {
-                    return t("validation.email");
-                  }
-                  return true;
-                },
-              }}
-              render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  type="email"
-                  label={t("custom.user_email_optional")}
-                  error={Boolean(fieldState.error)}
-                  helperText={fieldState.error?.message}
-                  slotProps={{
-                    htmlInput: {
-                      autoComplete: "email",
-                      autoCorrect: "off",
-                      autoCapitalize: "none",
-                      spellCheck: false,
-                      enterKeyHint: "done",
-                    },
-                  }}
-                />
-              )}
-            />
+            <UserEmailField control={control} />
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>

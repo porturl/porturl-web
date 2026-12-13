@@ -11,6 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import ImageEditor from "../../components/ImageEditor";
+import { UserEmailField } from "./UserEmailField";
 import type { CreateUserFormValues } from "./types";
 
 interface CreateUserDialogProps {
@@ -19,8 +20,6 @@ interface CreateUserDialogProps {
   onClose: () => void;
   onCreate: (values: CreateUserFormValues) => void;
 }
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const CreateUserDialog = ({
   open,
@@ -159,37 +158,9 @@ export const CreateUserDialog = ({
                 />
               )}
             />
-            <Controller
-              name="email"
+            <UserEmailField
               control={control}
-              rules={{
-                validate: (value) => {
-                  const trimmed = value.trim();
-                  if (trimmed && !EMAIL_PATTERN.test(trimmed)) {
-                    return t("validation.email");
-                  }
-                  return true;
-                },
-              }}
-              render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  type="email"
-                  label={t("custom.user_email_optional")}
-                  error={Boolean(fieldState.error)}
-                  helperText={fieldState.error?.message}
-                  slotProps={{
-                    htmlInput: {
-                      autoComplete: "email",
-                      autoCorrect: "off",
-                      autoCapitalize: "none",
-                      spellCheck: false,
-                      enterKeyHint: "done",
-                    },
-                  }}
-                />
-              )}
+              helperHint={t("custom.user_email_password_hint")}
             />
           </Box>
         </DialogContent>

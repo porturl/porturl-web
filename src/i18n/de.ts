@@ -114,7 +114,12 @@ export const de = {
       "Sind Sie sicher, dass Sie den Benutzer {{username}} dauerhaft löschen möchten?",
     delete_user_aria: "Benutzer {{username}} löschen",
     manage_users: "Benutzer verwalten",
-    user_email_optional: "E-Mail (Optional)",
+    user_email_password_hint:
+      "An diese Adresse wird eine E-Mail zum Festlegen des Passworts gesendet.",
+    send_password_email: "Passwort-E-Mail senden",
+    password_email_sent: "Passwort-E-Mail gesendet",
+    password_email_failed:
+      "Passwort-E-Mail konnte nicht gesendet werden: {{message}}",
     user_first_name_optional: "Vorname (Optional)",
     user_last_name_optional: "Nachname (Optional)",
     user_permissions: "Benutzerberechtigungen",
@@ -194,8 +199,7 @@ export const de = {
     branding_description:
       "Instanznamen und Logo für Kopfleiste, Browser-Favicon und mobile Seitenleiste anpassen.",
     branding_name: "Instanzname",
-    branding_name_hint:
-      'Leer lassen für Standard („{{defaultName}}“).',
+    branding_name_hint: "Leer lassen für Standard („{{defaultName}}“).",
     branding_logo: "Logo & Favicon",
     branding_upload_logo: "Logo hochladen",
     branding_use_default_icon: "Standard-Icon verwenden",

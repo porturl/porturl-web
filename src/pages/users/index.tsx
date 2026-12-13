@@ -280,7 +280,7 @@ export const UserDetail = () => {
   });
 
   const userId = Number(id);
-  const isValidId = Number.isInteger(userId) && userId >= 0;
+  const isValidId = Number.isSafeInteger(userId) && userId >= 0;
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, maxWidth: 840, mx: "auto" }}>

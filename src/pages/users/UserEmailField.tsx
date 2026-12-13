@@ -3,8 +3,13 @@ import { useTranslation } from "react-i18next";
 import { TextField } from "@mui/material";
 import type { UserFormValues } from "./types";
 
-const MAX_EMAIL_LENGTH = 254;
-const MAX_LOCAL_PART_LENGTH = 64;
+const MAX_EMAIL_BYTES = 254;
+const MAX_LOCAL_PART_BYTES = 64;
+const UNICODE_WHITESPACE = /\s/;
+const utf8Encoder = new TextEncoder();
+
+const utf8ByteLength = (value: string): number =>
+  utf8Encoder.encode(value).length;
 
 const isControlChar = (code: number): boolean => code < 0x20 || code === 0x7f;
 
@@ -32,45 +37,77 @@ const isValidLocalPart = (local: string): boolean => {
     }
     return true;
   }
+  if (local.startsWith(".") || local.endsWith(".")) {
+    return false;
+  }
+  let previousDot = false;
   for (let i = 0; i < local.length; i++) {
+    const ch = local[i];
     const code = local.charCodeAt(i);
-    if (code <= 0x20 || code === 0x7f || local[i] === "@" || local[i] === '"') {
+    if (
+      code <= 0x20 ||
+      code === 0x7f ||
+      UNICODE_WHITESPACE.test(ch) ||
+      ch === "@" ||
+      ch === '"'
+    ) {
       return false;
+    }
+    if (ch === ".") {
+      if (previousDot) {
+        return false;
+      }
+      previousDot = true;
+    } else {
+      previousDot = false;
     }
   }
   return true;
 };
 
 const isValidDomain = (domain: string): boolean => {
-  const dotIndex = domain.indexOf(".");
-  if (dotIndex <= 0 || dotIndex === domain.length - 1 || domain.endsWith(".")) {
+  if (domain.startsWith(".") || domain.endsWith(".")) {
     return false;
   }
+  let hasDot = false;
+  let previousDot = false;
   for (let i = 0; i < domain.length; i++) {
+    const ch = domain[i];
     const code = domain.charCodeAt(i);
-    if (code <= 0x20 || code === 0x7f || domain[i] === "@") {
+    if (
+      code <= 0x20 ||
+      code === 0x7f ||
+      UNICODE_WHITESPACE.test(ch) ||
+      ch === "@"
+    ) {
       return false;
     }
+    if (ch === ".") {
+      if (previousDot) {
+        return false;
+      }
+      hasDot = true;
+      previousDot = true;
+    } else {
+      previousDot = false;
+    }
   }
-  return true;
+  return hasDot;
 };
 
 const isValidEmail = (email: string): boolean => {
-  if (email.length > MAX_EMAIL_LENGTH) {
+  if (utf8ByteLength(email) > MAX_EMAIL_BYTES) {
     return false;
   }
   const atIndex = email.lastIndexOf("@");
-  if (
-    atIndex <= 0 ||
-    atIndex > MAX_LOCAL_PART_LENGTH ||
-    atIndex === email.length - 1
-  ) {
+  if (atIndex <= 0 || atIndex === email.length - 1) {
     return false;
   }
-  return (
-    isValidLocalPart(email.slice(0, atIndex)) &&
-    isValidDomain(email.slice(atIndex + 1))
-  );
+  const local = email.slice(0, atIndex);
+  if (utf8ByteLength(local) > MAX_LOCAL_PART_BYTES) {
+    return false;
+  }
+  return isValidLocalPart(local) && isValidDomain(email.slice(atIndex + 1));
 };
 
 interface UserEmailFieldProps {

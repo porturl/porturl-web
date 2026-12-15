@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.5](https://github.com/porturl/porturl-web/compare/v0.2.4...v0.2.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* **prod:** update dependency @types/react to v19.3.4 ([#114](https://github.com/porturl/porturl-web/issues/114)) ([08fdacb](https://github.com/porturl/porturl-web/commit/08fdacb0fc6ca7572e0afd9c633ef9ad8efb521b))
+* **prod:** update dependency i18next to v27.2.13 ([#118](https://github.com/porturl/porturl-web/issues/118)) ([fe37c47](https://github.com/porturl/porturl-web/commit/fe37c47d4041861adfef56ed98f934145089a474))
+* **prod:** update dependency vite to v8.4.3 ([#115](https://github.com/porturl/porturl-web/issues/115)) ([98719cb](https://github.com/porturl/porturl-web/commit/98719cb1cec72453d09f4f76d17f228ab110a680))
+
 ## [0.2.4](https://github.com/porturl/porturl-web/compare/v0.2.3...v0.2.4) (2026-12-14)
 
 

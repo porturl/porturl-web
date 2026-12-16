@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.6](https://github.com/porturl/porturl-web/compare/v0.2.5...v0.2.6) (2026-12-16)
+
+
+### Bug Fixes
+
+* **prod:** update dependency react-router to v8.5.5 ([#127](https://github.com/porturl/porturl-web/issues/127)) ([bf43fc9](https://github.com/porturl/porturl-web/commit/bf43fc9c0097530db955df4ceb235aa44365e86d))
+* **prod:** update dependency vite to v8.4.4 ([#121](https://github.com/porturl/porturl-web/issues/121)) ([a132ec5](https://github.com/porturl/porturl-web/commit/a132ec537f57455e75ac93684b0358feddaa301b))
+* **prod:** update node.js to df75aad ([#126](https://github.com/porturl/porturl-web/issues/126)) ([bbb616d](https://github.com/porturl/porturl-web/commit/bbb616d173b22a46bb8ae2235db5957c4cd94bcc))
+
 ## [0.2.5](https://github.com/porturl/porturl-web/compare/v0.2.4...v0.2.5) (2026-12-15)
 
 

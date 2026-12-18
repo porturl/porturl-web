@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.7](https://github.com/porturl/porturl-web/compare/v0.2.6...v0.2.7) (2026-12-18)
+
+
+### Bug Fixes
+
+* **prod:** update dependency @tanstack/react-query to v5.108.8 ([#134](https://github.com/porturl/porturl-web/issues/134)) ([a78aa51](https://github.com/porturl/porturl-web/commit/a78aa51915c6d98087a5c6ea75a727a004364c10))
+* **prod:** update node.js to 5f34ae8 ([#133](https://github.com/porturl/porturl-web/issues/133)) ([811d04d](https://github.com/porturl/porturl-web/commit/811d04d35903759a0f14c43fa0f7b489d78fcb85))
+
 ## [0.2.6](https://github.com/porturl/porturl-web/compare/v0.2.5...v0.2.6) (2026-12-16)
 
 

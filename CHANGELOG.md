@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.0](https://github.com/porturl/porturl-web/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* require user email and add resend password email button ([5614f36](https://github.com/porturl/porturl-web/commit/5614f36cad502813db2a9987449629480bbe34ce))
+* require user email and add resend password email button ([bcc1276](https://github.com/porturl/porturl-web/commit/bcc12762b85447757e4d712b9dcb6fa36f969932))
+
+
+### Bug Fixes
+
+* address CodeRabbit review findings on password email notifications ([59b5fe7](https://github.com/porturl/porturl-web/commit/59b5fe7461672adbf60e89edaa78cbe194e8134f))
+* deduplicate email field, support quoted local parts, and capture target email ([31ce969](https://github.com/porturl/porturl-web/commit/31ce969a9132950e1863b90c75a3bb92ab8f1602))
+* **deps:** update nginx:1.31.11-alpine docker digest to 25a0ee1 ([#105](https://github.com/porturl/porturl-web/issues/105)) ([494782c](https://github.com/porturl/porturl-web/commit/494782c597dca665a41e6de9693ba54bc8c95fad))
+* **deps:** update node.js to 5f34ae8 ([#130](https://github.com/porturl/porturl-web/issues/130)) ([c22a7b9](https://github.com/porturl/porturl-web/commit/c22a7b9e13dc97272de130643797c4e955d196da))
+* **deps:** update node.js to df75aad ([#123](https://github.com/porturl/porturl-web/issues/123)) ([a6d1568](https://github.com/porturl/porturl-web/commit/a6d15687e7e1458a092305b6e3670db45a7c52c9))
+* measure email limits in UTF-8 bytes and reject Unicode whitespace and empty labels ([dda7ea1](https://github.com/porturl/porturl-web/commit/dda7ea1517a9bb7ac0aadd2d2dd69dff285f578d))
+* require safe integer for UserDetail route ID ([3b0d1d0](https://github.com/porturl/porturl-web/commit/3b0d1d032aaf1296854b54edaa1473ad5bdecc3a))
+
 ## [0.3.0](https://github.com/porturl/porturl-web/compare/v0.2.0...v0.3.0) (2026-12-11)
 
 

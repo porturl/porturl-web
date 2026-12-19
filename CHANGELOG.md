@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.8](https://github.com/porturl/porturl-web/compare/v0.2.7...v0.2.8) (2026-12-19)
+
+
+### Bug Fixes
+
+* **prod:** update dependency @tanstack/react-query to v5.108.9 ([#140](https://github.com/porturl/porturl-web/issues/140)) ([26e6ba3](https://github.com/porturl/porturl-web/commit/26e6ba307af977e5a6b27bd11d48f877d66d4e19))
+* **prod:** update dependency i18next to v27.2.15 ([#141](https://github.com/porturl/porturl-web/issues/141)) ([aa5b843](https://github.com/porturl/porturl-web/commit/aa5b84357a2a8b8e1d46938aa02f6581cd14019f))
+* **prod:** update dependency react-i18next to v18.0.4 ([#145](https://github.com/porturl/porturl-web/issues/145)) ([acac9d4](https://github.com/porturl/porturl-web/commit/acac9d430166bf97d88e5688fa9dc6e1758ed17c))
+
 ## [0.2.7](https://github.com/porturl/porturl-web/compare/v0.2.6...v0.2.7) (2026-12-18)
 
 

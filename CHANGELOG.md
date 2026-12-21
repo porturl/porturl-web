@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.9](https://github.com/porturl/porturl-web/compare/v0.2.8...v0.2.9) (2026-12-21)
+
+
+### Bug Fixes
+
+* **prod:** update dependency i18next to v27.2.16 ([#148](https://github.com/porturl/porturl-web/issues/148)) ([6e8edc2](https://github.com/porturl/porturl-web/commit/6e8edc29e6482fcb871a46e48fd0f21a4ea2265c))
+* **prod:** update dependency vite to v8.4.5 ([#150](https://github.com/porturl/porturl-web/issues/150)) ([dd5f7c6](https://github.com/porturl/porturl-web/commit/dd5f7c6fb3272ed4cff0bc80359160aae3cd8037))
+
 ## [0.2.8](https://github.com/porturl/porturl-web/compare/v0.2.7...v0.2.8) (2026-12-19)
 
 

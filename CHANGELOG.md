@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.10](https://github.com/porturl/porturl-web/compare/v0.2.9...v0.2.10) (2026-12-24)
+
+
+### Bug Fixes
+
+* **prod:** update dependency vite to v8.4.6 ([#157](https://github.com/porturl/porturl-web/issues/157)) ([d8a7f21](https://github.com/porturl/porturl-web/commit/d8a7f211fccc19d8faf29ba3b7ab06cceb779dec))
+
 ## [0.2.9](https://github.com/porturl/porturl-web/compare/v0.2.8...v0.2.9) (2026-12-21)
 
 

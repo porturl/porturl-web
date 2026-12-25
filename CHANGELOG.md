@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.12](https://github.com/porturl/porturl-web/compare/v0.2.11...v0.2.12) (2026-12-25)
+
+
+### Bug Fixes
+
+* **prod:** update dependency @tanstack/react-query to v5.108.10 ([#168](https://github.com/porturl/porturl-web/issues/168)) ([167b86f](https://github.com/porturl/porturl-web/commit/167b86f65fa34bdb2cba9e1e8bc3e4d203b1e145))
+
 ## [0.2.11](https://github.com/porturl/porturl-web/compare/v0.2.10...v0.2.11) (2026-12-25)
 
 

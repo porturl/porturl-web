@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.11](https://github.com/porturl/porturl-web/compare/v0.2.10...v0.2.11) (2026-12-25)
+
+
+### Bug Fixes
+
+* **prod:** update dependency i18next to v27.2.17 ([#162](https://github.com/porturl/porturl-web/issues/162)) ([a69055b](https://github.com/porturl/porturl-web/commit/a69055bf3088501e266aa151a34f28c11ee2debf))
+* **prod:** update dependency react-i18next to v18.0.5 ([#163](https://github.com/porturl/porturl-web/issues/163)) ([a6bd10e](https://github.com/porturl/porturl-web/commit/a6bd10e514a11ab7d8c069cc772a92c205216aba))
+
 ## [0.2.10](https://github.com/porturl/porturl-web/compare/v0.2.9...v0.2.10) (2026-12-24)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/porturl/porturl-web/compare/v0.4.0...v0.5.0) (2027-01-02)
+
+
+### Features
+
+* support multiple URLs per application ([#177](https://github.com/porturl/porturl-web/issues/177)) ([6f128aa](https://github.com/porturl/porturl-web/commit/6f128aa72a204ee80c6fca504ce5d22c86d8fb5d))
+
 ## [0.4.0](https://github.com/porturl/porturl-web/compare/v0.3.0...v0.4.0) (2026-12-25)
 
 

@@ -211,5 +211,19 @@ export const en = {
     branding_color_locked:
       "Color theme is managed by the instance branding and cannot be overridden.",
     branding_use_default_color: "Use Brand Default",
+    application_urls: "URLs",
+    application_urls_hint: "Default URL is used for primary launch and SSO.",
+    default_url: "Default",
+    default_url_sso: "Default · SSO",
+    set_as_default: "Set as default",
+    set_default_url_aria: "Set URL {{index}} as default",
+    add_url: "Add URL",
+    remove_url: "Remove URL",
+    remove_url_aria: "Remove URL {{index}}",
+    url_label: "Label (optional)",
+    url_label_placeholder: "e.g. Direct (LAN)",
+    other_urls: "Other URLs",
+    sso_default_url_hint:
+      "SSO is used when launching the default URL. Alternate URLs open directly without SSO.",
   },
 };

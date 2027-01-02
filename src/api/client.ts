@@ -14,6 +14,7 @@ export type {
   ApplicationCreateRequest,
   ApplicationExport,
   ApplicationUpdateRequest,
+  ApplicationUrl,
   ApplicationWithRolesDto,
   Branding,
   BrandingExport,

@@ -217,5 +217,20 @@ export const de = {
     branding_color_locked:
       "Das Farbschema wird durch das Instanz-Branding vorgegeben und kann nicht überschrieben werden.",
     branding_use_default_color: "Branding-Standard verwenden",
+    application_urls: "URLs",
+    application_urls_hint:
+      "Die Standard-URL wird für den Hauptaufruf und SSO verwendet.",
+    default_url: "Standard",
+    default_url_sso: "Standard · SSO",
+    set_as_default: "Als Standard festlegen",
+    set_default_url_aria: "URL {{index}} als Standard festlegen",
+    add_url: "URL hinzufügen",
+    remove_url: "URL entfernen",
+    remove_url_aria: "URL {{index}} entfernen",
+    url_label: "Bezeichnung (optional)",
+    url_label_placeholder: "z. B. Direkt (LAN)",
+    other_urls: "Weitere URLs",
+    sso_default_url_hint:
+      "SSO wird beim Öffnen der Standard-URL verwendet. Weitere URLs werden direkt ohne SSO geöffnet.",
   },
 };

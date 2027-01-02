@@ -18,6 +18,7 @@ import { useApi } from "../../api/ApiContext";
 import { useNotify } from "../../components/NotificationContext";
 import type { Category, IconCatalogEntry } from "../../api/client";
 import { KeycloakFields } from "./KeycloakFields";
+import { ApplicationUrlsField } from "./ApplicationUrlsField";
 import type { ApplicationFormValues } from "./types";
 
 export const ApplicationFormFields = ({
@@ -37,7 +38,11 @@ export const ApplicationFormFields = ({
   const { control, setValue } = useFormContext<ApplicationFormValues>();
 
   const appName = useWatch({ control, name: "name" }) ?? "";
-  const appUrl = useWatch({ control, name: "url" }) ?? "";
+  const watchedUrls = useWatch({ control, name: "urls" }) ?? [];
+  const defaultUrl =
+    watchedUrls.find((u) => u.isDefault && u.url?.trim())?.url ??
+    watchedUrls.find((u) => u.url?.trim())?.url ??
+    "";
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [previewOverrideUrl, setPreviewOverrideUrl] = useState<
@@ -121,24 +126,16 @@ export const ApplicationFormFields = ({
         )}
       />
 
-      <Controller
-        name="url"
-        control={control}
-        rules={{ required: t("validation.required") }}
-        render={({ field, fieldState }) => (
-          <TextField
-            {...field}
-            label={t("resources.applications.fields.url")}
-            type="url"
-            required
-            fullWidth
-            error={!!fieldState.error}
-            helperText={fieldState.error?.message}
-          />
-        )}
-      />
+      <ApplicationUrlsField />
 
-      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 1,
+        }}
+      >
         <ImageEditor
           name="icon"
           control={control}
@@ -169,8 +166,8 @@ export const ApplicationFormFields = ({
             variant="outlined"
             size="small"
             startIcon={<LanguageIcon />}
-            disabled={isFetchingIcon || !appUrl.trim()}
-            onClick={() => fetchFaviconMutation.mutate(appUrl.trim())}
+            disabled={isFetchingIcon || !defaultUrl.trim()}
+            onClick={() => fetchFaviconMutation.mutate(defaultUrl.trim())}
           >
             {t("custom.fetch_from_url")}
           </Button>

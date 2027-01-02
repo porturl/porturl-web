@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { Autocomplete, Box, TextField } from "@mui/material";
+import { Autocomplete, Box, TextField, Typography } from "@mui/material";
 import { useApi } from "../../api/ApiContext";
 import { RolesFields } from "./RolesFields";
 import type { ApplicationFormValues } from "./types";
@@ -48,7 +48,14 @@ export const KeycloakFields = ({
         gap: 2,
       }}
     >
-      <Box sx={{ typography: "subtitle2" }}>{t("custom.keycloak_config")}</Box>
+      <Box>
+        <Box sx={{ typography: "subtitle2" }}>
+          {t("custom.keycloak_config")}
+        </Box>
+        <Typography variant="caption" color="text.secondary">
+          {t("custom.sso_default_url_hint")}
+        </Typography>
+      </Box>
 
       <Controller
         name="realm"

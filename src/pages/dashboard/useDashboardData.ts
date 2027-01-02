@@ -31,10 +31,7 @@ export const useDashboardData = (searchQuery: string) => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const isAdmin = useMemo(
-    () => userRoles.includes("ROLE_ADMIN"),
-    [userRoles],
-  );
+  const isAdmin = useMemo(() => userRoles.includes("ROLE_ADMIN"), [userRoles]);
 
   const {
     data: categories,
@@ -181,7 +178,12 @@ export const useDashboardData = (searchQuery: string) => {
         const filteredApps = category.applications.filter(
           (app: Application) =>
             app.name?.toLowerCase().includes(query) ||
-            app.url?.toLowerCase().includes(query),
+            app.url?.toLowerCase().includes(query) ||
+            app.urls?.some(
+              (entry) =>
+                entry.url?.toLowerCase().includes(query) ||
+                entry.label?.toLowerCase().includes(query),
+            ),
         );
 
         if (categoryNameMatches || filteredApps.length > 0) {

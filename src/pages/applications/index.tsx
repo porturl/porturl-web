@@ -20,19 +20,85 @@ import type {
   Application,
   ApplicationCreateRequest,
   ApplicationUpdateRequest,
+  ApplicationUrl,
 } from "../../api/client";
 import type { DashboardOutletContext } from "../dashboard/types";
 import { ApplicationFormFields } from "./ApplicationFormFields";
-import type { ApplicationFormValues } from "./types";
+import type { ApplicationFormValues, ApplicationUrlFormItem } from "./types";
+
+const DEFAULT_URL_ITEM: ApplicationUrlFormItem = {
+  id: null,
+  url: "",
+  label: "",
+  isDefault: true,
+};
 
 const DEFAULT_VALUES: ApplicationFormValues = {
   name: "",
-  url: "",
+  urls: [{ ...DEFAULT_URL_ITEM }],
   icon: undefined,
   realm: null,
   clientId: null,
   availableRoles: [],
   categories: [],
+};
+
+const mapAppToUrlItems = (app: Application): ApplicationUrlFormItem[] => {
+  if (app.urls && app.urls.length > 0) {
+    const items = app.urls.map((entry) => ({
+      id: entry.id ?? null,
+      url: entry.url ?? "",
+      label: entry.label ?? "",
+      isDefault: Boolean(entry.isDefault),
+    }));
+    if (!items.some((item) => item.isDefault)) {
+      items[0].isDefault = true;
+    }
+    return items;
+  }
+  return [
+    {
+      id: null,
+      url: app.url ?? "",
+      label: "",
+      isDefault: true,
+    },
+  ];
+};
+
+const normalizeUrlPayload = (
+  items: ApplicationUrlFormItem[],
+): { defaultUrl: string; urls: ApplicationUrl[] } => {
+  const valid = items
+    .map((item) => ({
+      id: item.id ?? null,
+      url: item.url.trim(),
+      label: item.label.trim() || null,
+      isDefault: Boolean(item.isDefault),
+    }))
+    .filter((item) => item.url.length > 0);
+
+  if (valid.length === 0) {
+    return { defaultUrl: "", urls: [] };
+  }
+
+  let defaultIndex = valid.findIndex((item) => item.isDefault);
+  if (defaultIndex === -1) {
+    defaultIndex = 0;
+  }
+
+  const urls: ApplicationUrl[] = valid.map((item, idx) => ({
+    id: item.id,
+    url: item.url,
+    label: item.label,
+    isDefault: idx === defaultIndex,
+    sortOrder: idx,
+  }));
+
+  return {
+    defaultUrl: urls[defaultIndex].url,
+    urls,
+  };
 };
 
 const useIconUploadResolver = () => {
@@ -86,7 +152,7 @@ export const ApplicationEdit = () => {
     if (application) {
       methods.reset({
         name: application.name ?? "",
-        url: application.url ?? "",
+        urls: mapAppToUrlItems(application),
         icon: application.icon,
         realm: application.realm ?? null,
         clientId: application.clientId ?? null,
@@ -103,9 +169,11 @@ export const ApplicationEdit = () => {
   const mutation = useMutation({
     mutationFn: async (values: ApplicationFormValues) => {
       const iconFilename = await resolveIcon(values.icon);
+      const { defaultUrl, urls } = normalizeUrlPayload(values.urls);
       const request: ApplicationUpdateRequest = {
         name: values.name,
-        url: values.url,
+        url: defaultUrl,
+        urls,
         icon: iconFilename,
         categories: values.categories.map((c) => ({ id: c.id })),
         availableRoles: values.availableRoles,
@@ -217,9 +285,11 @@ export const ApplicationCreate = () => {
   const mutation = useMutation({
     mutationFn: async (values: ApplicationFormValues) => {
       const iconFilename = await resolveIcon(values.icon);
+      const { defaultUrl, urls } = normalizeUrlPayload(values.urls);
       const request: ApplicationCreateRequest = {
         name: values.name,
-        url: values.url,
+        url: defaultUrl,
+        urls,
         icon: iconFilename,
         categories: values.categories.map((c) => ({ id: c.id })),
         roles: values.availableRoles,
